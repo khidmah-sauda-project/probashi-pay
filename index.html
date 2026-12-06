@@ -1,0 +1,4703 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>প্রবাসী পে</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    :root {
+      --pink: #e2136e;
+      --pink-dark: #b40c55;
+      --pink-soft: #fff0f6;
+      --agent-main: #7a0c3b;
+      --agent-dark: #450420;
+      --white: #ffffff;
+      --gold: #d4af37;
+      --gold-bright: #facc15;
+      --gold-light: #fef9e7;
+      --gold-dark: #947412;
+      --bg: #f8f9fa;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e5e7eb;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: #f1f5f9;
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .app-frame {
+      width: 100%;
+      max-width: 450px;
+      background: var(--bg);
+      min-height: 100vh;
+      position: relative;
+      padding-bottom: 45px;
+      box-shadow: 0 0 28px rgba(0, 0, 0, 0.12);
+    }
+
+    .bk-header {
+      position: relative;
+      background: linear-gradient(145deg, var(--pink), var(--pink-dark));
+      color: var(--white);
+      padding: 18px 16px 24px;
+      border-bottom-left-radius: 26px;
+      border-bottom-right-radius: 26px;
+      border-bottom: 3px solid var(--gold);
+      box-shadow: 0 6px 18px rgba(226, 19, 110, 0.22);
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      margin-bottom: 12px;
+    }
+
+    .brand-logo-box {
+      width: 48px;
+      height: 48px;
+      border-radius: 15px;
+      background: var(--white);
+      border: 2px solid var(--gold-bright);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .brand-info h1 { font-size: 20px; font-weight: 800; }
+    .brand-info p { font-size: 11.5px; color: #ffe4ef; }
+
+    .notice-bar {
+      background: var(--gold-light);
+      border: 1.5px solid var(--gold);
+      border-radius: 12px;
+      padding: 6px 8px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .notice-tag {
+      background: var(--pink);
+      color: var(--white);
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 3px 7px;
+      border-radius: 6px;
+      flex-shrink: 0;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .notice-viewport {
+      overflow: hidden;
+      white-space: nowrap;
+      flex: 1;
+    }
+
+    .notice-scroll {
+      display: inline-block;
+      padding-left: 100%;
+      color: var(--gold-dark);
+      font-size: 12px;
+      font-weight: 700;
+      animation: marqueeSlide 36s linear infinite;
+    }
+
+    @keyframes marqueeSlide {
+      0% { transform: translateX(0%); }
+      100% { transform: translateX(-200%); }
+    }
+
+    .rate-strip {
+      background: var(--white);
+      color: var(--text);
+      border: 1.5px solid var(--gold);
+      border-radius: 16px;
+      padding: 11px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .rate-strip span { display: block; font-size: 11px; color: var(--muted); }
+    .rate-strip strong { font-size: 15.5px; color: var(--pink); font-weight: 800; }
+    .rate-strip .gold-val { text-align: right; cursor: pointer; user-select: none; }
+    .rate-strip .gold-val b { display: block; font-size: 13.5px; color: var(--gold-dark); }
+
+    .white-card {
+      background: var(--white);
+      border-radius: 20px;
+      padding: 16px;
+      margin: 14px 16px;
+      border: 1px solid var(--border);
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+    }
+
+    .agent-theme-card {
+      background: #fff7fa;
+      border: 1.5px solid #e879a8;
+      box-shadow: 0 4px 16px rgba(122, 12, 59, 0.12);
+    }
+
+    .card-head {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      border-left: 4px solid var(--pink);
+      padding-left: 8px;
+    }
+
+    .agent-theme-card .card-head {
+      border-left-color: var(--agent-main);
+      color: var(--agent-dark);
+    }
+
+    .daily-toggle-btn {
+      background: var(--gold-light);
+      color: var(--gold-dark);
+      border: 1.5px solid var(--gold);
+      border-radius: 10px;
+      padding: 4px 9px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .daily-toggle-btn.active {
+      background: var(--pink);
+      color: var(--white);
+      border-color: var(--gold-bright);
+    }
+
+    .daily-detail-box {
+      background: #fffbeb;
+      border: 1.5px solid var(--gold);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+
+    .admin-accordion-card {
+      border-radius: 14px;
+      padding: 11px;
+      margin-bottom: 12px;
+      border: 1.5px solid #e2e8f0;
+      background: #ffffff;
+    }
+
+    .admin-accordion-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      user-select: none;
+      padding: 2px 0;
+    }
+
+    .admin-accordion-body {
+      margin-top: 10px;
+    }
+
+    .gold-pill {
+      background: var(--gold-light);
+      color: var(--gold-dark);
+      border: 1px solid var(--gold);
+      padding: 3px 9px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .gold-clock-box {
+      background: linear-gradient(135deg, #292006, #453508);
+      border: 1.5px solid var(--gold-bright);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 3px 10px rgba(212, 175, 55, 0.25);
+    }
+
+    .agent-clock-box {
+      background: linear-gradient(135deg, #3b0720, #1f0310);
+      border: 1.5px solid var(--gold-bright);
+    }
+
+    .gold-clock-time {
+      color: var(--gold-bright);
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+    }
+
+    .gold-clock-date {
+      color: #fde68a;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-align: right;
+      line-height: 1.35;
+    }
+
+    .acc-banner {
+      background: linear-gradient(135deg, var(--pink), var(--pink-dark));
+      border: 1.5px solid var(--gold);
+      border-radius: 18px;
+      padding: 14px;
+      color: var(--white);
+      margin-bottom: 14px;
+    }
+
+    .agent-banner {
+      background: linear-gradient(135deg, var(--agent-main), var(--agent-dark));
+      border: 2px solid var(--gold-bright);
+      box-shadow: 0 6px 16px rgba(69, 4, 32, 0.25);
+    }
+
+    .banner-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .profile-identity-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .round-avatar-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 2px solid var(--gold-bright);
+      background: rgba(255, 255, 255, 0.18);
+      color: var(--white);
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      overflow: hidden;
+      flex-shrink: 0;
+      padding: 0;
+    }
+
+    .round-avatar-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .banner-actions-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .msg-icon-btn, .hamburger-btn {
+      position: relative;
+      background: var(--gold-light);
+      color: var(--gold-dark);
+      border: 1.5px solid var(--gold-bright);
+      border-radius: 10px;
+      padding: 4px 8px;
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .msg-badge {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      background: #dc2626;
+      color: #ffffff;
+      border-radius: 999px;
+      padding: 1px 5px;
+      font-size: 10px;
+      font-weight: 900;
+    }
+
+    .shutter-side-row {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .shutter-btn {
+      background: var(--white);
+      color: var(--pink);
+      border: 1.5px solid var(--gold);
+      border-radius: 22px;
+      padding: 7px 13px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
+    }
+
+    .agent-shutter-btn {
+      background: #fffbeb;
+      color: var(--agent-dark);
+      border: 1.5px solid var(--gold-bright);
+    }
+
+    .beside-bdt-pill {
+      background: rgba(254, 249, 231, 0.2);
+      border: 1px solid var(--gold-bright);
+      border-radius: 14px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #fef08a;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .cust-sub-balance-grid {
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .cust-sub-box {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(250, 204, 21, 0.65);
+      border-radius: 12px;
+      padding: 8px 10px;
+    }
+
+    .cust-sub-box span {
+      display: block;
+      font-size: 10.5px;
+      color: #ffe4ef;
+      font-weight: 600;
+    }
+
+    .cust-sub-box strong {
+      display: block;
+      margin-top: 2px;
+      font-size: 13.5px;
+      color: #fef08a;
+      font-weight: 900;
+    }
+
+    .promo-strip {
+      margin-top: 10px;
+      background: rgba(254, 249, 231, 0.16);
+      border: 1px dashed var(--gold-bright);
+      border-radius: 12px;
+      padding: 8px 10px;
+      font-size: 11.5px;
+      color: #fef08a;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .country-selector-box {
+      background: #fff0f6;
+      border: 1.5px solid var(--pink);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+
+    .country-selector-box label {
+      display: block;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--pink-dark);
+      margin-bottom: 5px;
+    }
+
+    .action-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .act-btn {
+      padding: 11px 8px;
+      border-radius: 14px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      border: 1.5px solid var(--gold);
+    }
+
+    .act-send { background: var(--pink); color: var(--white); }
+    .act-withdraw { background: var(--gold-light); color: var(--gold-dark); }
+    .act-agent-send { background: linear-gradient(135deg, var(--agent-main), var(--agent-dark)); color: var(--white); border-color: var(--gold-bright); }
+    .act-b2b { background: #fef3c7; color: #78350f; border-color: var(--gold-dark); }
+
+    .b2b-request-box {
+      background: #fffbeb;
+      border: 1.5px solid var(--gold);
+      border-radius: 14px;
+      padding: 11px;
+      margin-bottom: 12px;
+    }
+
+    .role-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--pink-soft);
+      padding: 5px;
+      border-radius: 14px;
+      border: 1px solid #fbcfe8;
+      margin-bottom: 12px;
+    }
+
+    .role-option {
+      padding: 9px;
+      border: none;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      background: transparent;
+      color: var(--text);
+    }
+
+    .role-option.active {
+      background: var(--pink);
+      color: var(--white);
+    }
+
+    .field { margin-bottom: 11px; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .bd-phone-box {
+      display: flex;
+      align-items: center;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--white);
+    }
+
+    .bd-code {
+      background: var(--gold-light);
+      color: var(--gold-dark);
+      padding: 10px 11px;
+      font-size: 13px;
+      font-weight: 800;
+      border-right: 1px solid var(--gold);
+    }
+
+    .bd-phone-box input {
+      border: none !important;
+      border-radius: 0 !important;
+      flex: 1;
+    }
+
+    .pin-eye-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .pin-eye-wrap input {
+      padding-right: 42px !important;
+    }
+
+    .eye-toggle-btn {
+      position: absolute;
+      right: 8px;
+      background: transparent;
+      border: none;
+      font-size: 16px;
+      cursor: pointer;
+      padding: 4px 6px;
+      line-height: 1;
+    }
+
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      font-size: 14px;
+      outline: none;
+      background: var(--white);
+    }
+
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--pink); }
+
+    .btn-pink {
+      width: 100%;
+      padding: 11px 14px;
+      border: none;
+      border-bottom: 2px solid var(--gold);
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--pink), var(--pink-dark));
+      color: var(--white);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-agent {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1.5px solid var(--gold-bright);
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--agent-main), var(--agent-dark));
+      color: var(--white);
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-gold {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1.5px solid var(--gold);
+      border-radius: 12px;
+      background: var(--gold-light);
+      color: var(--gold-dark);
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-confirm-danger {
+      background: #dc2626 !important;
+      color: #ffffff !important;
+      border: 1px solid #991b1b !important;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .chips-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .amt-chip {
+      background: var(--pink-soft);
+      color: var(--pink);
+      border: 1px solid #f9a8d4;
+      border-radius: 20px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .agent-chip {
+      background: #fce7f3;
+      color: var(--agent-dark);
+      border: 1px solid #f472b6;
+    }
+
+    .pay-calc-box {
+      background: var(--gold-light);
+      border: 1.5px solid var(--gold);
+      border-radius: 14px;
+      padding: 11px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    .agent-calc-box {
+      background: #fff1f7;
+      border: 1.5px solid var(--agent-main);
+    }
+
+    .pay-calc-box span { display: block; font-size: 12px; color: var(--gold-dark); font-weight: 600; }
+    .pay-calc-box strong { font-size: 18px; color: var(--pink); font-weight: 900; }
+    .agent-calc-box strong { color: var(--agent-dark); }
+    .pay-calc-box small { display: block; margin-top: 4px; font-size: 11.5px; color: #059669; font-weight: 700; }
+
+    .tx-card-item {
+      border: 1px solid #e5e7eb;
+      border-left: 3px solid var(--pink);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      background: #fff;
+    }
+
+    .agent-tx-card {
+      border-left-color: var(--agent-main);
+      background: #fffafd;
+    }
+
+    .tx-card-in {
+      border-left-color: #059669;
+      background: #f0fdf4;
+    }
+
+    .tx-time-badge {
+      display: inline-block;
+      background: var(--gold-light);
+      color: var(--gold-dark);
+      border: 1px solid var(--gold);
+      border-radius: 7px;
+      padding: 2px 7px;
+      font-size: 11px;
+      font-weight: 700;
+      margin-top: 5px;
+    }
+
+    .tx-meta {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .tx-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .slip-btn {
+      background: var(--gold-light);
+      color: var(--gold-dark);
+      border: 1px solid var(--gold);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .del-tx-btn {
+      background: #fef2f2;
+      color: #dc2626;
+      border: 1px solid #fca5a5;
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      z-index: 400;
+    }
+
+    .slip-sheet {
+      width: 100%;
+      max-width: 365px;
+      max-height: 86vh;
+      overflow-y: auto;
+      background: var(--white);
+      border: 2px solid var(--gold);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .slip-header {
+      text-align: center;
+      border-bottom: 2px dashed var(--gold);
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+
+    .slip-header h3 { color: var(--pink); font-size: 18px; font-weight: 900; }
+
+    .slip-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      padding: 6px 0;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .slip-row span { color: var(--muted); }
+    .slip-row strong { color: var(--text); text-align: right; }
+
+    .slip-total {
+      background: var(--gold-light);
+      border: 1px solid var(--gold);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+      margin: 12px 0;
+    }
+
+    .slip-total strong { color: var(--pink); font-size: 17px; font-weight: 900; display: block; }
+
+    .msg-compact-card {
+      background: var(--pink-soft);
+      border-left: 3px solid var(--pink);
+      border-radius: 9px;
+      padding: 7px 9px;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .msg-compact-text {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.3;
+    }
+
+    .msg-compact-time {
+      font-size: 10px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .chat-bubble {
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-bottom: 7px;
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .chat-from-agent {
+      background: #fdf2f8;
+      border: 1px solid #fbcfe8;
+      border-left: 3px solid var(--pink);
+    }
+
+    .chat-from-admin {
+      background: #fefce8;
+      border: 1px solid #fde047;
+      border-left: 3px solid var(--gold-dark);
+    }
+
+    .menu-section-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .menu-section-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--pink-dark);
+      margin-bottom: 8px;
+    }
+
+    .qr-card { text-align: center; border: 1.5px solid var(--gold); }
+    .qr-frame {
+      width: 148px;
+      height: 148px;
+      margin: 8px auto 10px;
+      padding: 10px;
+      border-radius: 18px;
+      background: var(--white);
+      border: 2px solid var(--pink);
+      box-shadow: 0 4px 12px rgba(212, 175, 55, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .agent-card {
+      background: var(--white);
+      border: 1px solid #e2e8f0;
+      border-left: 3px solid var(--gold);
+      border-radius: 14px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+
+    .adj-row { display: flex; gap: 6px; margin-top: 8px; }
+    .adj-row input {
+      width: 85px;
+      padding: 7px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+
+    .btn-plus {
+      flex: 1;
+      padding: 7px;
+      border: none;
+      border-radius: 8px;
+      background: var(--pink);
+      color: #fff;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .btn-minus {
+      flex: 1;
+      padding: 7px;
+      border: 1px solid var(--gold);
+      border-radius: 8px;
+      background: var(--white);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .hidden { display: none; }
+    .err-text { color: #dc2626; font-size: 12px; font-weight: 700; margin-bottom: 8px; }
+    .ok-text { color: #059669; font-size: 12px; font-weight: 700; margin-bottom: 8px; }
+
+    .pin-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      z-index: 300;
+    }
+
+    .pin-dialog {
+      background: var(--white);
+      border: 2px solid var(--gold);
+      border-radius: 20px;
+      padding: 18px;
+      width: 100%;
+      max-width: 330px;
+    }
+  </style>
+</head>
+<body>
+<div class="app-frame">
+
+  <input type="file" id="galleryAvatarInput" accept="image/*" class="hidden" onchange="handleGalleryAvatarChange(event)" />
+
+  <div class="bk-header">
+    <div class="header-top">
+      <div class="brand-logo-box" title="প্রবাসী পে লোগো">
+        <svg viewBox="0 0 64 64" width="42" height="42">
+          <defs>
+            <linearGradient id="ppPinkGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#e2136e"/>
+              <stop offset="100%" stop-color="#b40c55"/>
+            </linearGradient>
+          </defs>
+          <rect x="4" y="4" width="56" height="56" rx="16" fill="url(#ppPinkGrad)"/>
+          <path d="M12 16 H22 M10 22 H20 M14 28 H22" stroke="#facc15" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M44 13 L51 16.5 L44 20" fill="none" stroke="#facc15" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          <text x="34" y="43" text-anchor="middle" fill="#ffffff" font-size="28" font-weight="900">প</text>
+        </svg>
+      </div>
+      <div class="brand-info">
+        <h1>প্রবাসী পে</h1>
+        <p>প্রবাসী ও বাংলাদেশ স্মার্ট ওয়ালেট</p>
+      </div>
+    </div>
+
+    <div class="notice-bar">
+      <span class="notice-tag" id="secretNoticeTag">নোটিশ</span>
+      <div class="notice-viewport">
+        <div class="notice-scroll" id="liveNoticeText">
+          প্রবাসী পে-তে স্বাগতম! ৬ মাস পর্যন্ত সাধারণ গ্রাহকের টাকা পাঠাতে কোনো খরচ নেই; এজেন্ট থেকে উত্তোলনে গ্রাহক বোনাস পাবেন এবং ডান পাশে ☰ মেনুতে ৩ মাসের স্টেটমেন্ট, সেটিংস ও QR স্ক্যানার রয়েছে।
+        </div>
+      </div>
+    </div>
+
+    <div class="rate-strip">
+      <div>
+        <span>আজকের রেট</span>
+        <strong id="hdrRate">১ SAR = ৩২.০০ ৳</strong>
+      </div>
+      <div class="gold-val" id="secretRateRightZone">
+        <span id="hdrThousandLabel">১,০০০ রিয়াল দিলে</span>
+        <b id="hdrThousand">৩২,০০০.০০ টাকা</b>
+      </div>
+    </div>
+  </div>
+
+  <!-- অথেন্টিকেশন কার্ড -->
+  <div class="white-card" id="authCard">
+    <div class="role-bar">
+      <button type="button" class="role-option active" id="tabLoginMode" onclick="setAuthTab('login')">
+        লগইন করুন
+      </button>
+      <button type="button" class="role-option" id="tabSignupMode" onclick="setAuthTab('signup')">
+        সাধারণ গ্রাহক অ্যাকাউন্ট
+      </button>
+    </div>
+
+    <div id="loginPanel">
+      <div class="card-head">
+        <span>প্রবাসী পে লগইন</span>
+        <span class="gold-pill">৪-ডিজিট পিন</span>
+      </div>
+      <div id="loginErr"></div>
+
+      <div class="field">
+        <label>অ্যাকাউন্টের ধরন:</label>
+        <select id="loginRole" onchange="syncSavedLoginPhone()">
+          <option value="customer">সাধারণ গ্রাহক</option>
+          <option value="agent">এজেন্ট</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>বাংলাদেশি মোবাইল নম্বর (১১ ডিজিট):</label>
+        <div class="bd-phone-box">
+          <span class="bd-code">🇧🇩 +88</span>
+          <input type="tel" id="loginPhone" maxlength="11" placeholder="017XXXXXXXX" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label>৪ সংখ্যার পিন নম্বর:</label>
+        <div class="pin-eye-wrap">
+          <input type="password" id="loginPin" maxlength="4" inputmode="numeric" placeholder="৪ সংখ্যার পিন" />
+          <button type="button" class="eye-toggle-btn" onclick="toggleInputVisibility('loginPin', this)" title="পিন দেখুন/লুকান">👁</button>
+        </div>
+      </div>
+
+      <button type="button" class="btn-pink" onclick="performUserLogin()">লগইন করে অ্যাকাউন্ট খুলুন</button>
+
+      <div style="margin-top:10px;text-align:center;">
+        <button type="button" class="btn-gold" onclick="toggleForgotPinBox()">🔑 পিন ভুলে গেছেন? ডকুমেন্টস পাঠান</button>
+      </div>
+
+      <div class="b2b-request-box hidden" id="forgotPinPanel" style="margin-top:10px;">
+        <div style="font-size:12.5px;font-weight:800;color:#78350f;margin-bottom:6px;">
+          ডকুমেন্টসসহ নতুন পিনের আবেদন (প্রবাসী পে অফিসিয়ালি)
+        </div>
+        <div id="forgotPinMsg"></div>
+        <div class="field">
+          <label>আপনার নাম:</label>
+          <input type="text" id="fpName" placeholder="পূর্ণ নাম" />
+        </div>
+        <div class="field">
+          <label>অ্যাকাউন্টের নম্বর (১১ ডিজিট):</label>
+          <input type="tel" id="fpPhone" maxlength="11" placeholder="017XXXXXXXX" />
+        </div>
+        <div class="field">
+          <label>ডকুমেন্টস নম্বর (NID / আকামা / পাসপোর্ট):</label>
+          <input type="text" id="fpDocId" placeholder="ডকুমেন্টস নম্বর লিখুন" />
+        </div>
+        <div class="field">
+          <label>নতুন ৪ সংখ্যার পিন (যা সেট করতে চান):</label>
+          <input type="password" id="fpDesiredPin" maxlength="4" inputmode="numeric" placeholder="৪ সংখ্যার নতুন পিন" />
+        </div>
+        <button type="button" class="btn-pink" onclick="submitForgotPinRequest()">ডকুমেন্টসসহ আবেদন পাঠান</button>
+      </div>
+    </div>
+
+    <div class="hidden" id="signupPanel">
+      <div class="card-head">
+        <span>সাধারণ গ্রাহক অ্যাকাউন্ট খুলুন</span>
+        <span class="gold-pill" id="fbBadge">সাধারণ গ্রাহক</span>
+      </div>
+
+      <div class="field">
+        <label>আপনি কি সৌদি আরবে নাকি বাংলাদেশে?</label>
+        <select id="inpRegion" onchange="syncDocPlaceholder()">
+          <option value="sa">সৌদি আরব</option>
+          <option value="bd">বাংলাদেশ</option>
+        </select>
+      </div>
+
+      <div id="signupErr"></div>
+
+      <div class="field">
+        <label>গ্রাহকের নাম:</label>
+        <input type="text" id="inpName" placeholder="পূর্ণ নাম লিখুন" />
+      </div>
+
+      <div class="field">
+        <label>বাংলাদেশি মোবাইল নম্বর (১১ ডিজিট — সর্বোচ্চ ২ অ্যাকাউন্ট):</label>
+        <div class="bd-phone-box">
+          <span class="bd-code">🇧🇩 +88</span>
+          <input type="tel" id="inpBdPhone" maxlength="11" placeholder="017XXXXXXXX" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label id="lblDocId">আকামা নম্বর অথবা পাসপোর্ট নম্বর:</label>
+        <input type="text" id="inpDocId" placeholder="আকামা (১০ ডিজিট) বা পাসপোর্ট নম্বর লিখুন" />
+      </div>
+
+      <div class="field">
+        <label>৪ সংখ্যার পিন নম্বর সেট করুন:</label>
+        <div class="pin-eye-wrap">
+          <input type="password" id="inpUserPin" maxlength="4" inputmode="numeric" placeholder="৪ সংখ্যার পিন (যেমন: 1234)" />
+          <button type="button" class="eye-toggle-btn" onclick="toggleInputVisibility('inpUserPin', this)" title="পিন দেখুন/লুকান">👁</button>
+        </div>
+      </div>
+
+      <button type="button" class="btn-pink" id="btnRegister" onclick="createCustomerAccount()">সাধারণ গ্রাহক অ্যাকাউন্ট খুলুন</button>
+    </div>
+  </div>
+
+  <!-- সাধারণ গ্রাহক ও এজেন্ট ড্যাশবোর্ড -->
+  <div class="hidden" id="userDashboard">
+
+    <!-- সাধারণ গ্রাহক ড্যাশবোর্ড -->
+    <div class="hidden" id="viewCustomer">
+      <div class="white-card">
+        <div class="gold-clock-box">
+          <div class="gold-clock-time" id="custClockTime">00:00:00</div>
+          <div class="gold-clock-date" id="custClockDate">বার, তারিখ, সাল</div>
+        </div>
+
+        <div class="acc-banner">
+          <div class="banner-top-row">
+            <div class="profile-identity-wrap">
+              <button type="button" class="round-avatar-btn" id="custAvatarBtn" onclick="triggerGalleryAvatar('customer')" title="ক্যামেরা আইকন — গ্যালারি থেকে ছবি সেট করুন">
+                <span>📷</span>
+              </button>
+              <div>
+                <div style="font-size:12px;opacity:0.92;" id="custTitleName">গ্রাহক</div>
+                <div style="font-size:15px;font-weight:800;margin-top:2px;" id="custPhoneText">🇧🇩 01700000000</div>
+                <div style="font-size:11px;opacity:0.9;margin-top:2px;" id="custRegionText">অঞ্চল: সৌদি আরব</div>
+              </div>
+            </div>
+            <div class="banner-actions-right">
+              <button type="button" class="msg-icon-btn" onclick="openInboxModal('customer')" title="মেসেজ">
+                ✉️
+                <span class="msg-badge" id="custMsgBadge">0</span>
+              </button>
+              <button type="button" class="hamburger-btn" onclick="openSideMenuModal('customer')" title="মেনু">☰</button>
+            </div>
+          </div>
+
+          <div class="shutter-side-row">
+            <button type="button" class="shutter-btn" id="custShutterBtn" onclick="toggleShutter('customer')">
+              <span>🔓</span>
+              <span id="custBalanceText">ব্যালেন্স দেখতে ট্যাপ করুন</span>
+            </button>
+            <div class="beside-bdt-pill">
+              <span>বাংলা টাকা:</span>
+              <strong id="custBesideBdtVal">**** ৳</strong>
+            </div>
+          </div>
+
+          <div class="cust-sub-balance-grid">
+            <div class="cust-sub-box">
+              <span>মোট বাংলা টাকা (সমমূল্য)</span>
+              <strong id="custBanglaAmountVal">**** ৳</strong>
+            </div>
+            <div class="cust-sub-box">
+              <span>মোট উত্তোলন বোনাস</span>
+              <strong id="custTotalBonusVal">**** ৳</strong>
+            </div>
+          </div>
+
+          <div class="promo-strip">
+            <span id="custFreeStatusText">৬ মাস ফ্রি সেন্ডমানি: ০ খরচ</span>
+            <strong id="custBonusRateLabel">উত্তোলন বোনাস/১০০০৳: ১০.০৳</strong>
+          </div>
+        </div>
+
+        <div class="country-selector-box">
+          <label for="custCountrySelect">🌍 দেশ নির্বাচন করুন (অটোমেটিক কারেন্সি ও রেট হিসাব হবে):</label>
+          <select id="custCountrySelect" onchange="handleCustomerCountryChange()">
+            <option value="SA">🇸🇦 সৌদি আরব (SAR)</option>
+            <option value="BD">🇧🇩 বাংলাদেশ (BDT)</option>
+            <option value="AE">🇦🇪 দুবাই / UAE (AED)</option>
+            <option value="QA">🇶🇦 কাতার (QAR)</option>
+            <option value="OM">🇴🇲 ওমান (OMR)</option>
+            <option value="KW">🇰🇼 কুয়েত (KWD)</option>
+            <option value="BH">🇧🇭 বাহরাইন (BHD)</option>
+            <option value="MY">🇲🇾 মালয়েশিয়া (MYR)</option>
+          </select>
+        </div>
+
+        <div class="action-pair">
+          <button type="button" class="act-btn act-send" onclick="setCustActionMode('send')">⇄ টাকা পাঠান</button>
+          <button type="button" class="act-btn act-withdraw" onclick="setCustActionMode('withdraw')">⬇ টাকা উত্তোলন</button>
+        </div>
+
+        <div class="chips-row" id="custAmountChips">
+          <button type="button" class="amt-chip" onclick="pickCustAmount(200)">২০০ <span class="cur-code-span">SAR</span></button>
+          <button type="button" class="amt-chip" onclick="pickCustAmount(500)">৫০০ <span class="cur-code-span">SAR</span></button>
+          <button type="button" class="amt-chip" onclick="pickCustAmount(1000)">১,০০০ <span class="cur-code-span">SAR</span></button>
+        </div>
+
+        <div id="custActionMsg"></div>
+
+        <div class="field">
+          <label id="lblCustTargetPhone">প্রাপক সাধারণ গ্রাহকের বাংলাদেশি নম্বর:</label>
+          <div class="bd-phone-box">
+            <span class="bd-code">🇧🇩 +88</span>
+            <input type="tel" id="custTargetPhone" maxlength="11" placeholder="018XXXXXXXX (শুধু সাধারণ গ্রাহক নম্বর)" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label id="lblCustAmountInput">পরিমাণ (SAR):</label>
+          <input type="number" id="custAmountSar" value="500" oninput="recalcAll()" />
+        </div>
+
+        <div class="pay-calc-box">
+          <span id="lblCustCalcTitle">আজকের রেটে সমমূল্য:</span>
+          <strong id="custConvertedBdt">১৬,০০০.০০ টাকা</strong>
+          <small id="custCalcBonusInfo">গ্রাহকে পাঠালে বোনাস: ০.০০ টাকা • খরচ: ০.০০ টাকা</small>
+        </div>
+
+        <button type="button" class="btn-pink" id="custSubmitBtn" onclick="prepareCustomerTx()">টাকা পাঠান</button>
+      </div>
+
+      <div class="white-card">
+        <div class="card-head">
+          <span>সাধারণ গ্রাহকের হিস্ট্রি (যাওয়া ও আসা)</span>
+          <button type="button" class="daily-toggle-btn" id="btnDailyCust" onclick="toggleDailyTransactions('customer')">
+            📅 প্রতিদিন লেনদেন
+          </button>
+        </div>
+        <div class="daily-detail-box hidden" id="dailyDetailCust"></div>
+        <div id="custHistoryMsg"></div>
+        <div id="custHistoryBox"><p style="font-size:12.5px;color:var(--muted);">কোনো লেনদেন নেই।</p></div>
+      </div>
+    </div>
+
+    <!-- এজেন্ট ড্যাশবোর্ড -->
+    <div class="hidden" id="viewAgent">
+      <div class="white-card agent-theme-card">
+        <div class="gold-clock-box agent-clock-box">
+          <div class="gold-clock-time" id="agentClockTime">00:00:00</div>
+          <div class="gold-clock-date" id="agentClockDate">বার, তারিখ, সাল</div>
+        </div>
+
+        <div class="acc-banner agent-banner">
+          <div class="banner-top-row">
+            <div class="profile-identity-wrap">
+              <button type="button" class="round-avatar-btn" id="agentAvatarBtn" onclick="triggerGalleryAvatar('agent')" title="ক্যামেরা আইকন — গ্যালারি থেকে ছবি সেট করুন">
+                <span>📷</span>
+              </button>
+              <div>
+                <div style="font-size:12px;opacity:0.95;color:#fbcfe8;" id="agentTitleName">এজেন্ট</div>
+                <div style="font-size:15px;font-weight:800;margin-top:2px;" id="agentPhoneText">🇧🇩 01700000000</div>
+                <div style="font-size:11px;opacity:0.92;margin-top:2px;" id="agentRegionText">অঞ্চল: সৌদি আরব</div>
+                <div style="font-size:10.5px;color:#fef08a;margin-top:2px;" id="agentRefStatusText"></div>
+              </div>
+            </div>
+            <div class="banner-actions-right">
+              <button type="button" class="msg-icon-btn" onclick="openInboxModal('agent')" title="মেসেজ">
+                ✉️
+                <span class="msg-badge" id="agentMsgBadge">0</span>
+              </button>
+              <button type="button" class="hamburger-btn" onclick="openSideMenuModal('agent')" title="মেনু">☰</button>
+            </div>
+          </div>
+
+          <div class="shutter-side-row">
+            <button type="button" class="shutter-btn agent-shutter-btn" id="agentShutterBtn" onclick="toggleShutter('agent')">
+              <span>🔓</span>
+              <span id="agentBalanceText">ব্যালেন্স দেখতে ট্যাপ করুন</span>
+            </button>
+            <div class="beside-bdt-pill">
+              <span>বাংলা টাকা:</span>
+              <strong id="agentBesideBdtVal">**** ৳</strong>
+            </div>
+          </div>
+
+          <div class="promo-strip">
+            <span id="agentRateLabel">কমিশন রেট: ১.০০%</span>
+            <strong id="agentEarnedCommissionText">মোট কমিশন: ০.০০ SAR</strong>
+          </div>
+        </div>
+
+        <div class="b2b-request-box hidden" id="agentRefActivationBox">
+          <div style="font-size:12.5px;font-weight:800;color:#78350f;margin-bottom:4px;">
+            🔐 এজেন্ট অ্যাকাউন্ট রেফারেন্স কোড যাচাই করুন
+          </div>
+          <div style="font-size:11px;color:#92400e;margin-bottom:8px;">
+            প্রবাসী পে অফিসিয়ালি বোর্ডে তৈরি রেফারেন্স কোড এখানে বসিয়ে অ্যাকাউন্ট সক্রিয় করুন।
+          </div>
+          <div id="agentRefVerifyMsg"></div>
+          <div style="display:flex;gap:6px;">
+            <input type="text" id="agentRefCodeInput" placeholder="রেফারেন্স কোড (যেমন: REF-100001)" style="flex:1;padding:8px 10px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:13px;" />
+            <button type="button" class="btn-agent" style="width:auto;padding:8px 12px;" onclick="verifyAgentReferenceCode()">কোড বসান</button>
+          </div>
+        </div>
+
+        <div class="action-pair">
+          <button type="button" class="act-btn act-agent-send" onclick="setAgentActionMode('send')">⇄ টাকা পাঠান</button>
+          <button type="button" class="act-btn act-b2b" onclick="setAgentActionMode('b2b')">🤝 বি টু বি (B2B)</button>
+        </div>
+
+        <div class="b2b-request-box hidden" id="agentB2BRequestSection">
+          <div style="font-size:12.5px;font-weight:800;color:#78350f;margin-bottom:6px;">
+            ১ম ধাপ: প্রবাসী পে বি টু বি-তে টাকা উত্তোলন / বি টু বি মেসেজ পাঠান
+          </div>
+          <div style="font-size:11.5px;color:#92400e;margin-bottom:8px;" id="agentAssignedB2BNotice">
+            প্রথমে মেসেজ পাঠিয়ে জানান আপনার কত SAR/টাকা বি টু বি করা লাগবে; প্রবাসী পে অফিসিয়ালি থেকে নম্বর দিলে নিচে সেই নম্বরে বি টু বি করবেন।
+          </div>
+          <div id="agentB2BReqFeedback"></div>
+          <div class="field" style="margin-bottom:8px;">
+            <input type="text" id="agentB2BReqNote" placeholder="যেমন: আমার ১,০০০ SAR বি টু বি টাকা উত্তোলন লাগবে..." />
+          </div>
+          <button type="button" class="btn-gold" onclick="sendAgentB2BRequestToAdmin()">📩 প্রবাসী পে বি টু বি-তে রিকোয়েস্ট মেসেজ পাঠান</button>
+        </div>
+
+        <div class="chips-row">
+          <button type="button" class="amt-chip agent-chip" onclick="pickAgentSar(500)">৫০০ SAR</button>
+          <button type="button" class="amt-chip agent-chip" onclick="pickAgentSar(1000)">১,০০০ SAR</button>
+          <button type="button" class="amt-chip agent-chip" onclick="pickAgentSar(2000)">২,০০০ SAR</button>
+        </div>
+
+        <div id="agentActionMsg"></div>
+
+        <div class="field">
+          <label id="lblAgentTargetPhone">গ্রাহকের বাংলাদেশি নম্বর:</label>
+          <div class="bd-phone-box">
+            <span class="bd-code">🇧🇩 +88</span>
+            <input type="tel" id="agentTargetPhone" maxlength="11" placeholder="019XXXXXXXX" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label>পরিমাণ (SAR):</label>
+          <input type="number" id="agentAmountSar" value="1000" oninput="recalcAll()" />
+        </div>
+
+        <div class="pay-calc-box agent-calc-box">
+          <span>আজকের রেটে প্রাপ্য:</span>
+          <strong id="agentConvertedBdt">৩২,০০০.০০ টাকা</strong>
+          <small id="agentPreviewCommission">সম্ভাব্য কমিশন: ১০.০০ SAR</small>
+        </div>
+
+        <button type="button" class="btn-agent" id="agentSubmitBtn" onclick="prepareAgentTx()">টাকা পাঠান (এজেন্ট)</button>
+      </div>
+
+      <div class="white-card agent-theme-card">
+        <div class="card-head">
+          <span>এজেন্টের হিস্ট্রি (যাওয়া ও আসা)</span>
+          <button type="button" class="daily-toggle-btn" id="btnDailyAgent" onclick="toggleDailyTransactions('agent')">
+            📅 প্রতিদিন লেনদেন
+          </button>
+        </div>
+        <div class="daily-detail-box hidden" id="dailyDetailAgent"></div>
+        <div id="agentHistoryMsg"></div>
+        <div id="agentHistoryBox"><p style="font-size:12.5px;color:var(--muted);">কোনো লেনদেন নেই।</p></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ৪ ডিজিট পিন কনফার্মেশন মডাল -->
+  <div class="modal-overlay" id="confirmPinOverlay">
+    <div class="slip-sheet">
+      <div class="slip-header">
+        <h3>৪ ডিজিট পিন দিয়ে যাচাই করুন</h3>
+        <div style="font-size:11.5px;color:var(--muted);margin-top:3px;" id="confirmSummaryText"></div>
+      </div>
+      <div id="confirmPinErr"></div>
+      <div class="field">
+        <label>আপনার ৪ সংখ্যার পিন নম্বর দিন:</label>
+        <div class="pin-eye-wrap">
+          <input type="password" id="confirmUserPinInput" maxlength="4" inputmode="numeric" placeholder="৪ সংখ্যার পিন" />
+          <button type="button" class="eye-toggle-btn" onclick="toggleInputVisibility('confirmUserPinInput', this)" title="পিন দেখুন/লুকান">👁</button>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="btn-gold" onclick="closeConfirmPinModal()">বাতিল</button>
+        <button type="button" class="btn-pink" onclick="stageSlipWithConfirm()">এগিয়ে যান</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- হ্যামবার্গার মেনু মডাল -->
+  <div class="modal-overlay" id="sideMenuOverlay">
+    <div class="slip-sheet">
+      <div class="card-head">
+        <span>প্রবাসী পে মেনু</span>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <button type="button" class="daily-toggle-btn" id="btnMenuUpdate" onclick="triggerAdminSyncUpdate()">🔄 আপডেট</button>
+          <button type="button" onclick="closeSideMenuModal()" style="background:none;border:none;font-size:16px;font-weight:800;cursor:pointer;">✕</button>
+        </div>
+      </div>
+      <div id="menuSyncStatusMsg"></div>
+
+      <div class="menu-section-box hidden" id="menuAgentAdminChatBox" style="border-color:var(--gold);background:#fffbeb;">
+        <div class="menu-section-title">💬 প্রবাসী পে অফিসিয়ালি মেসেজ (শুধুমাত্র এজেন্ট)</div>
+        <div id="agentDirectChatList" style="max-height:175px;overflow-y:auto;margin-bottom:8px;"></div>
+        <div id="agentDirectChatErr"></div>
+        <div style="display:flex;gap:6px;">
+          <input type="text" id="agentDirectChatInput" placeholder="প্রবাসী পে অফিসিয়ালিতে সরাসরি মেসেজ লিখুন..." style="flex:1;padding:8px 10px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:13px;" />
+          <button type="button" class="btn-pink" style="width:auto;padding:8px 14px;" onclick="sendAgentDirectChat()">পাঠান</button>
+        </div>
+      </div>
+
+      <div class="menu-section-box hidden" id="menuCustomerComplaintBox" style="border-color:#f9a8d4;background:#fdf2f8;">
+        <div class="menu-section-title">📢 অভিযোগ জমা দিন (প্রবাসী পে অফিসিয়ালি)</div>
+        <div id="customerComplaintStatus"></div>
+        <div class="field" style="margin-bottom:8px;">
+          <textarea id="customerComplaintText" rows="2" placeholder="আপনার অভিযোগ বিস্তারিত লিখুন..."></textarea>
+        </div>
+        <button type="button" class="btn-pink" onclick="submitCustomerComplaint()">অভিযোগ পাঠান</button>
+        <div id="customerComplaintHistory" style="margin-top:8px;max-height:140px;overflow-y:auto;"></div>
+      </div>
+
+      <div class="menu-section-box">
+        <div class="menu-section-title">প্রোফাইল ছবি (ফোনের গ্যালারি)</div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <button type="button" class="round-avatar-btn" id="menuAvatarPreviewBtn" onclick="triggerGalleryAvatar(activeMenuRole)">
+            <span>📷</span>
+          </button>
+          <button type="button" class="btn-gold" style="flex:1;" onclick="triggerGalleryAvatar(activeMenuRole)">📷 গ্যালারি থেকে ছবি আপলোড</button>
+        </div>
+      </div>
+
+      <div class="menu-section-box">
+        <div class="menu-section-title">প্রোফাইল সেটিংস (নাম, নম্বর ও পিন পরিবর্তন)</div>
+        <div id="profileSettingsMsg"></div>
+        <div class="field">
+          <label>নতুন নাম:</label>
+          <input type="text" id="setProfileName" placeholder="নতুন নাম লিখুন" />
+        </div>
+        <div class="field">
+          <label>বাংলাদেশি মোবাইল নম্বর (১১ ডিজিট):</label>
+          <div class="bd-phone-box">
+            <span class="bd-code">🇧🇩 +88</span>
+            <input type="tel" id="setProfilePhone" maxlength="11" placeholder="017XXXXXXXX" />
+          </div>
+        </div>
+        <div class="field">
+          <label>নতুন ৪ সংখ্যার পিন (দেখতে 👁 আইকনে ট্যাপ করুন):</label>
+          <div class="pin-eye-wrap">
+            <input type="password" id="setProfilePin" maxlength="4" inputmode="numeric" autocomplete="new-password" placeholder="নতুন ৪ সংখ্যার পিন লিখুন" />
+            <button type="button" class="eye-toggle-btn" id="btnEyeProfilePin" onclick="toggleInputVisibility('setProfilePin', this)" title="পিন দেখুন/লুকান">👁</button>
+          </div>
+        </div>
+        <button type="button" class="btn-pink" onclick="saveProfileSettings()">সেটিংস সেভ করুন</button>
+      </div>
+
+      <div class="menu-section-box" style="text-align:center;">
+        <div class="menu-section-title" style="text-align:left;">আমার পেমেন্ট QR কোড</div>
+        <div class="qr-frame" style="width:148px;height:148px;margin:6px auto;" onclick="fillTargetFromOwnQr()">
+          <div id="userPaymentQrSvg" style="width:120px;height:120px;display:flex;align-items:center;justify-content:center;"></div>
+        </div>
+        <div style="font-size:11.5px;font-weight:800;color:var(--gold-dark);" id="userQrCodeText">QR: ---</div>
+      </div>
+
+      <div class="menu-section-box">
+        <div class="menu-section-title">QR কোড স্ক্যানার (পেমেন্ট / উত্তোলন)</div>
+        <div style="display:flex;gap:6px;margin-bottom:8px;">
+          <button type="button" class="btn-gold" id="btnToggleCamScan" onclick="toggleCameraScanner()">📷 ক্যামেরা স্ক্যানার চালু</button>
+        </div>
+        <video id="qrCamVideo" playsinline autoplay muted style="display:none;width:100%;max-height:170px;border-radius:12px;border:2px solid var(--pink);margin-bottom:8px;background:#000;"></video>
+        <div class="field" style="margin-bottom:8px;">
+          <input type="text" id="manualQrScanInput" placeholder="স্ক্যান কোড বা ১১ ডিজিট নম্বর লিখুন..." />
+        </div>
+        <button type="button" class="btn-pink" onclick="applyScannedQrCode()">স্ক্যান কোড বসিয়ে নম্বর সেট করুন</button>
+        <div id="qrScanFeedback" style="margin-top:6px;"></div>
+      </div>
+
+      <div class="menu-section-box">
+        <div class="menu-section-title">লেনদেন স্টেটমেন্ট (৩ মাস পর ডিলিট)</div>
+        <div id="statementDeleteMsg"></div>
+        <div class="field" style="margin-bottom:8px;">
+          <select id="statementRangeSelect" onchange="renderThreeMonthStatement()">
+            <option value="3m">গত ৩ মাস (মিনিমাম ৩ মাসের স্টেটমেন্ট)</option>
+            <option value="6m">গত ৬ মাস</option>
+            <option value="all">সকল লেনদেন</option>
+          </select>
+        </div>
+        <div id="statementListBox" style="max-height:220px;overflow-y:auto;"></div>
+      </div>
+
+      <button type="button" class="btn-pink" style="margin-bottom:8px;" onclick="logoutFromMenu()">লগআউট করুন</button>
+      <button type="button" class="btn-gold" onclick="closeSideMenuModal()">মেনু বন্ধ করুন</button>
+    </div>
+  </div>
+
+  <!-- সিকিউরিটি পিন মডাল -->
+  <div class="pin-overlay" id="pinOverlay">
+    <div class="pin-dialog">
+      <div class="card-head">
+        <span>প্রবাসী পে অফিসিয়ালি পিন</span>
+        <button type="button" onclick="closePinBox()" style="background:none;border:none;font-size:16px;font-weight:800;cursor:pointer;">✕</button>
+      </div>
+      <div style="font-size:11px;color:var(--muted);margin-bottom:8px;">৬টি সংখ্যা + ১টি বড় ও ১টি ছোট ইংরেজি অক্ষর (মোট ৮ ক্যারেক্টার)</div>
+      <div id="pinErr"></div>
+      <div class="field">
+        <label>অফিসিয়াল পিন (৮ ক্যারেক্টার):</label>
+        <div class="pin-eye-wrap">
+          <input type="password" id="pinEntry" maxlength="8" placeholder="৮ ক্যারেক্টার পিন" />
+          <button type="button" class="eye-toggle-btn" onclick="toggleInputVisibility('pinEntry', this)" title="পিন দেখুন/লুকান">👁</button>
+        </div>
+      </div>
+      <button type="button" class="btn-pink" onclick="checkPin()">প্রবেশ করুন</button>
+    </div>
+  </div>
+
+  <!-- ট্রানজ্যাকশন রিসিট / স্লিপ মডাল -->
+  <div class="modal-overlay" id="slipOverlay">
+    <div class="slip-sheet" id="slipSheetContent"></div>
+  </div>
+
+  <!-- মেসেজ ইনবক্স মডাল -->
+  <div class="modal-overlay" id="msgOverlay">
+    <div class="slip-sheet">
+      <div class="card-head">
+        <span>মেসেজ ইনবক্স</span>
+        <button type="button" onclick="closeInboxModal()" style="background:none;border:none;font-size:16px;font-weight:800;cursor:pointer;">✕</button>
+      </div>
+      <div id="msgInboxList"></div>
+      <button type="button" class="btn-pink" onclick="closeInboxModal()">বন্ধ করুন</button>
+    </div>
+  </div>
+
+  <!-- প্রবাসী পে অফিসিয়ালি প্যানেল (টাচ করলে ভেতরে যাবে) -->
+  <div class="white-card hidden" id="adminBoard">
+    <div class="card-head">
+      <span>প্রবাসী পে অফিসিয়ালি</span>
+      <button type="button" onclick="closeAdminBoard()" style="background:none;border:none;color:var(--pink);font-size:12px;font-weight:800;cursor:pointer;">লক করুন</button>
+    </div>
+
+    <div class="admin-accordion-card" style="background:#fdf4ff;border-color:#e879f9;">
+      <div class="admin-accordion-header" style="color:#86198f;" onclick="toggleAdminSection('accCreateAgent')">
+        <span>➕ নতুন এজেন্ট অ্যাকাউন্ট খুলুন (আনলিমিটেড • ১ নম্বরে ১টি)</span>
+        <span id="ico_accCreateAgent">▼</span>
+      </div>
+      <div class="admin-accordion-body" id="body_accCreateAgent">
+        <div id="adminCreateAgentMsg"></div>
+        <div class="field" style="margin-bottom:6px;">
+          <label>এজেন্টের নাম:</label>
+          <input type="text" id="newAgName" placeholder="এজেন্টের পূর্ণ নাম" />
+        </div>
+        <div class="field" style="margin-bottom:6px;">
+          <label>ঠিকানা:</label>
+          <input type="text" id="newAgAddress" placeholder="ঠিকানা লিখুন" />
+        </div>
+        <div class="field" style="margin-bottom:6px;">
+          <label>অঞ্চল ও ডকুমেন্টসের ধরন:</label>
+          <select id="newAgRegion" onchange="syncNewAgentDocLabel()">
+            <option value="sa">সৌদি আরব (আকামা / পাসপোর্ট নম্বর)</option>
+            <option value="bd">বাংলাদেশ (এনআইডি / জন্ম নিবন্ধন / পাসপোর্ট)</option>
+          </select>
+        </div>
+        <div class="field" style="margin-bottom:6px;">
+          <label id="lblNewAgDocId">আকামা অথবা পাসপোর্ট নম্বর:</label>
+          <input type="text" id="newAgDocId" placeholder="আকামা (১০ ডিজিট) বা পাসপোর্ট নম্বর লিখুন" />
+        </div>
+        <div class="field" style="margin-bottom:6px;">
+          <label>এজেন্ট মোবাইল নম্বর (১১ ডিজিট — ১টি নম্বরে ১টি এজেন্ট):</label>
+          <div class="bd-phone-box">
+            <span class="bd-code">🇧🇩 +88</span>
+            <input type="tel" id="newAgPhone" maxlength="11" placeholder="017XXXXXXXX" />
+          </div>
+        </div>
+        <div class="field" style="margin-bottom:8px;">
+          <label>এজেন্টের ৪ সংখ্যার পিন:</label>
+          <input type="text" id="newAgPin" maxlength="4" inputmode="numeric" placeholder="৪ সংখ্যার পিন (যেমন: 1234)" />
+        </div>
+        <button type="button" class="btn-pink" onclick="createAgentFromAdminBoard()">এজেন্ট অ্যাকাউন্ট ও রেফারেন্স কোড তৈরি করুন</button>
+        <div id="adminGeneratedRefList" style="margin-top:8px;max-height:155px;overflow-y:auto;"></div>
+      </div>
+    </div>
+
+    <div class="admin-accordion-card" style="background:#eef2ff;border-color:#a5b4fc;">
+      <div class="admin-accordion-header" style="color:#3730a3;" onclick="toggleAdminSection('accDirectorySearch')">
+        <span>📋 এজেন্ট ও গ্রাহক লিস্ট + নম্বর দিয়ে হিস্ট্রি সার্চ</span>
+        <span id="ico_accDirectorySearch">▼</span>
+      </div>
+      <div class="admin-accordion-body hidden" id="body_accDirectorySearch">
+        <div class="field" style="margin-bottom:8px;">
+          <label>এজেন্ট বা সাধারণ গ্রাহকের নম্বর লিখে সার্চ করুন (হিস্ট্রি চলে আসবে):</label>
+          <input type="tel" id="adminNumberSearchInput" maxlength="11" placeholder="যেমন: 017XXXXXXXX" oninput="renderAdminDirectoryAndHistory()" />
+        </div>
+        <div id="adminSearchedUserHistoryBox" style="margin-bottom:10px;"></div>
+        <div style="font-size:12px;font-weight:800;color:#3730a3;margin-bottom:6px;">সকল এজেন্ট (আনলিমিটেড)</div>
+        <div id="adminUnlimitedAgentsList" style="max-height:180px;overflow-y:auto;margin-bottom:10px;"></div>
+        <div style="font-size:12px;font-weight:800;color:#3730a3;margin-bottom:6px;">সকল সাধারণ গ্রাহক (আনলিমিটেড)</div>
+        <div id="adminUnlimitedCustomersList" style="max-height:180px;overflow-y:auto;"></div>
+      </div>
+    </div>
+
+    <div class="admin-accordion-card" style="background:#fef2f2;border-color:#fca5a5;">
+      <div class="admin-accordion-header" style="color:#991b1b;" onclick="toggleAdminSection('accCancelAccounts')">
+        <span>🚫 এজেন্ট বা সাধারণ গ্রাহক বাতিল করুন</span>
+        <span id="ico_accCancelAccounts">▼</span>
+      </div>
+      <div class="admin-accordion-body hidden" id="body_accCancelAccounts">
+        <div id="adminCancelAccountMsg"></div>
+        <div style="font-size:12px;font-weight:800;color:#991b1b;margin-bottom:6px;">এজেন্ট বাতিল করুন</div>
+        <div id="adminCancelAgentsList" style="max-height:160px;overflow-y:auto;margin-bottom:10px;"></div>
+        <div style="font-size:12px;font-weight:800;color:#991b1b;margin-bottom:6px;">সাধারণ গ্রাহক বাতিল করুন</div>
+        <div id="adminCancelCustomersList" style="max-height:160px;overflow-y:auto;"></div>
+      </div>
+    </div>
+
+    <div class="admin-accordion-card" style="background:#f0fdf4;border-color:#86efac;">
+      <div class="admin-accordion-header" style="color:#166534;" onclick="toggleAdminSection('accPinReset')">
+        <span>🔑 গ্রাহক বা এজেন্ট পিন পরিবর্তন / রিসেট করুন</span>
+        <span id="ico_accPinReset">▼</span>
+      </div>
+      <div class="admin-accordion-body hidden" id="body_accPinReset">
+        <div id="adminUserPinResetStatus"></div>
+        <div class="field" style="margin-bottom:6px;">
+          <select id="adminResetTargetUser" onchange="syncResetUserPinPreview()">
+            <option value="">গ্রাহক বা এজেন্ট নির্বাচন করুন...</option>
+          </select>
+        </div>
+        <div class="field" style="margin-bottom:8px;">
+          <div class="pin-eye-wrap">
+            <input type="text" id="adminResetNewPin" maxlength="4" inputmode="numeric" placeholder="নতুন ৪ সংখ্যার পিন (যেমন: 4321)" />
+            <button type="button" class="eye-toggle-btn" onclick="toggleInputVisibility('adminResetNewPin', this)" title="পিন দেখুন/লুকান">👁</button>
+          </div>
+        </div>
+        <button type="button" class="btn-pink" onclick="applyAdminUserPinReset()">নতুন পিন সেট / রিসেট করুন</button>
+      </div>
+    </div>
+
+    <div class="admin-accordion-card" style="background:#fefce8;border-color:var(--gold);">
+      <div class="admin-accordion-header" style="color:#78350f;" onclick="toggleAdminSection('accDocVerify')">
+        <span>📄 পিন রিসেট ডকুমেন্টস যাচাই-বাছাই</span>
+        <span id="ico_accDocVerify">▼</span>
+      </div>
+      <div class="admin-accordion-body hidden" id="body_accDocVerify">
+        <div id="adminForgotPinRequestsList" style="max-height:170px;overflow-y:auto;"></div>
+      </div>
+    </div>
+
+    <div class="admin-accordion-card" style="background:#fff1f2;border-color:#fda4af;">
+      <div class="admin-accordion-header" style="color:#9f1239;" onclick="toggleAdminSection('accComplaints')">
+        <span>📢 সাধারণ গ্রাহকের অভিযোগ ও সমাধান</span>
+        <span id="ico_accComplaints">▼</span>
+      </div>
+      <div class="admin-accordion-body hidden" id="body_accComplaints">
+        <div id="adminComplaintsList" style="max-height:180px;overflow-y:auto;margin-bottom:8px;"></div>
+        <div id="adminComplaintReplyStatus"></div>
+        <div class="field" style="margin-bottom:6px;">
+          <select id="adminComplaintSelect">
+            <option value="">অভিযোগ নির্বাচন করুন...</option>
+          </select>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <input type="text" id="adminComplaintReplyInput" placeholder="অভিযোগের সমাধান বা উত্তর লিখুন..." style="flex:1;padding:8px 10px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:13px;" />
+          <button type="button" class="btn-pink" style="width:auto;padding:8px 12px;" onclick="sendComplaintReply()">উত্তর দিন</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="admin-accordion-card" style="background:#fffbeb;border-color:var(--gold);">
+      <div class="admin-accordion-header" style="color:#78350f;" onclick="toggleAdminSection('accRatesAndB2B')">
+        <span>⚙️ রেট, বোনাস, কমিশন ও বি টু বি সেটিংস</span>
+        <span id="ico_accRatesAndB2B">▼</span>
+      </div>
+      <div class="admin-accordion-body hidden" id="body_accRatesAndB2B">
+        <div id="adminB2BNumberMsg"></div>
+        <div class="field" style="margin-bottom:8px;">
+          <label>প্রবাসী পে বি টু বি নম্বর (এজেন্টরা যে নম্বরে টাকা বি টু বি করবে):</label>
+          <div class="bd-phone-box">
+            <span class="bd-code">🇧🇩 +88</span>
+            <input type="tel" id="adminOfficialB2BPhone" maxlength="11" placeholder="017XXXXXXXX" />
+          </div>
+        </div>
+        <button type="button" class="btn-pink" style="margin-bottom:12px;" onclick="saveAdminOfficialB2BPhone()">বি টু বি নম্বর সেভ করুন</button>
+
+        <div style="font-size:12.5px;font-weight:800;color:var(--pink-dark);margin-bottom:6px;">
+          💬 এজেন্ট মেসেজ ও বি টু বি রিকোয়েস্ট
+        </div>
+        <div id="adminAgentChatInbox" style="max-height:180px;overflow-y:auto;margin-bottom:8px;"></div>
+        <div id="adminReplyStatus"></div>
+        <div class="field" style="margin-bottom:6px;">
+          <select id="adminReplyAgentSelect">
+            <option value="">এজেন্ট নির্বাচন করুন...</option>
+          </select>
+        </div>
+        <div style="display:flex;gap:6px;margin-bottom:6px;">
+          <input type="text" id="adminReplyTextInput" placeholder="এজেন্টকে উত্তর বা বি টু বি নম্বর লিখুন..." style="flex:1;padding:8px 10px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:13px;" />
+          <button type="button" class="btn-pink" style="width:auto;padding:8px 12px;" onclick="sendAdminReplyToAgent()">উত্তর পাঠান</button>
+        </div>
+        <button type="button" class="btn-gold" style="margin-bottom:12px;" onclick="approveB2BNumberForSelectedAgent()">✓ নির্বাচিত এজেন্টকে বি টু বি নম্বর অনুমোদন দিন</button>
+
+        <div class="field">
+          <label id="lblAdminCountryRate">সিলেক্টেড দেশের রেট (কম/বেশি করতে পারেন):</label>
+          <input type="number" id="adminRateSet" step="0.01" value="32.00" oninput="setTodayRate()" />
+        </div>
+
+        <div class="field">
+          <label>এজেন্ট উত্তোলনে গ্রাহক বোনাস — প্রতি ১,০০০ টাকায় কত টাকা বোনাস (৳):</label>
+          <input type="number" id="adminPerThousandBonus" step="0.5" min="0" value="10.0" oninput="setCustomerPerThousandBonus()" />
+        </div>
+
+        <div class="field">
+          <label>এজেন্ট কমিশন হার (%):</label>
+          <input type="number" id="adminCommissionInput" step="0.1" min="0" max="50" value="1.0" oninput="setAgentCommissionRate()" />
+        </div>
+
+        <div class="field">
+          <label>চলমান নোটিশ বোর্ডের লেখা:</label>
+          <input type="text" id="adminNoticeInput" oninput="setNoticeBoardText()" />
+        </div>
+
+        <div style="background:var(--gold-light);border:1px solid var(--gold);border-radius:12px;padding:10px;margin-top:8px;">
+          <div style="font-size:12.5px;font-weight:800;color:var(--gold-dark);margin-bottom:6px;">অফিসিয়ালি পিন পরিবর্তন করুন (৬ সংখ্যা + ১ বড় ও ১ ছোট ইংরেজি অক্ষর = ৮)</div>
+          <div id="pinUpdateStatus"></div>
+          <div class="field">
+            <div class="pin-eye-wrap">
+              <input type="password" id="oldPinVal" maxlength="8" placeholder="বর্তমান পিন" />
+              <button type="button" class="eye-toggle-btn" onclick="toggleInputVisibility('oldPinVal', this)" title="পিন দেখুন/লুকান">👁</button>
+            </div>
+          </div>
+          <div class="field">
+            <div class="pin-eye-wrap">
+              <input type="password" id="newPinVal" maxlength="8" placeholder="নতুন ৮ ক্যারেক্টার পিন" />
+              <button type="button" class="eye-toggle-btn" onclick="toggleInputVisibility('newPinVal', this)" title="পিন দেখুন/লুকান">👁</button>
+            </div>
+          </div>
+          <button type="button" class="btn-gold" onclick="changePinNow()">পিন সেভ করুন</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="admin-accordion-card" style="background:#fdf2f8;border-color:#f9a8d4;">
+      <div class="admin-accordion-header" style="color:var(--pink-dark);" onclick="toggleAdminSection('accB2BFund')">
+        <span>💸 প্রবাসী পে বি টু বি (এজেন্টে পাঠান + / -)</span>
+        <span id="ico_accB2BFund">▼</span>
+      </div>
+      <div class="admin-accordion-body hidden" id="body_accB2BFund">
+        <div id="adminAgentListBox"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- নিচে QR কোড -->
+  <div class="white-card qr-card">
+    <div class="card-head" style="justify-content:center;border-left:none;padding-left:0;">
+      <span>নতুন অ্যাকাউন্ট QR কোড</span>
+    </div>
+    <div class="qr-frame" onclick="openNewAccountFromQr()" title="নতুন অ্যাকাউন্ট খুলতে ট্যাপ করুন">
+      <div id="qrSvgCode" style="width:124px;height:124px;display:flex;align-items:center;justify-content:center;"></div>
+    </div>
+    <div style="font-size:11.5px;color:var(--gold-dark);font-weight:700;margin-bottom:8px;" id="qrCodeLabel">
+      কোড: PROBASHI-BD-NEW
+    </div>
+    <div class="field" style="margin-bottom:8px;text-align:left;">
+      <input type="text" id="qrSearchCode" placeholder="QR কোড বা বাংলাদেশি নম্বর লিখে সার্চ করুন..." oninput="filterQrSearch()" />
+    </div>
+    <button type="button" class="btn-gold" onclick="openNewAccountFromQr()">QR কোড দিয়ে নতুন অ্যাকাউন্ট খুলুন</button>
+  </div>
+
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+<script>
+  const firebaseConfig = {
+    apiKey: "YOUR_API_KEY",
+    authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+    databaseURL: "https://YOUR_PROJECT_ID-default-rtdb.firebaseio.com",
+    projectId: "YOUR_PROJECT_ID",
+    storageBucket: "YOUR_PROJECT_ID.appspot.com",
+    messagingSenderId: "YOUR_SENDER_ID",
+    appId: "YOUR_APP_ID"
+  };
+
+  let dbRef = null;
+  const hasRealFirebaseConfig =
+    firebaseConfig.apiKey &&
+    !firebaseConfig.apiKey.startsWith("YOUR_") &&
+    firebaseConfig.databaseURL &&
+    !firebaseConfig.databaseURL.includes("YOUR_PROJECT_ID");
+
+  if (hasRealFirebaseConfig && window.firebase) {
+    try {
+      const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(firebaseConfig);
+      dbRef = app.database().ref('probashi_pay_v1');
+      document.getElementById('fbBadge').innerText = 'Firebase Live';
+    } catch (e) {
+      console.warn('Firebase init fallback:', e);
+    }
+  }
+
+  const COUNTRY_CONFIG = {
+    SA: { nameBn: 'সৌদি আরব', code: 'SAR', defaultRate: 32.00 },
+    BD: { nameBn: 'বাংলাদেশ', code: 'BDT', defaultRate: 1.00 },
+    AE: { nameBn: 'দুবাই', code: 'AED', defaultRate: 32.60 },
+    QA: { nameBn: 'কাতার', code: 'QAR', defaultRate: 32.80 },
+    OM: { nameBn: 'ওমান', code: 'OMR', defaultRate: 310.00 },
+    KW: { nameBn: 'কুয়েত', code: 'KWD', defaultRate: 388.00 },
+    BH: { nameBn: 'বাহরাইন', code: 'BHD', defaultRate: 318.00 },
+    MY: { nameBn: 'মালয়েশিয়া', code: 'MYR', defaultRate: 26.80 }
+  };
+
+  const SIX_MONTHS_MS = 180 * 24 * 60 * 60 * 1000;
+  const THREE_MONTHS_MS = 90 * 24 * 60 * 60 * 1000;
+
+  function isValidAdminPinFormat(pin) {
+    if (typeof pin !== 'string' || pin.length !== 8) return false;
+    const digits = (pin.match(/\d/g) || []).length;
+    const upper = (pin.match(/[A-Z]/g) || []).length;
+    const lower = (pin.match(/[a-z]/g) || []).length;
+    const other = pin.replace(/[0-9A-Za-z]/g, '').length;
+    return digits === 6 && upper === 1 && lower === 1 && other === 0;
+  }
+
+  let savedAdminPin = localStorage.getItem('pp18_admin_pin_v8') || '123456Ab';
+  if (!isValidAdminPinFormat(savedAdminPin)) {
+    savedAdminPin = '123456Ab';
+  }
+  let adminCode = savedAdminPin;
+
+  let noticeTapCount = 0;
+  let noticeTapTimer = null;
+  let rateRightTapCount = 0;
+  let rateRightTapTimer = null;
+  let noticeStepUnlocked = false;
+
+  function resetAdminComboTaps() {
+    noticeTapCount = 0;
+    rateRightTapCount = 0;
+    noticeStepUnlocked = false;
+    if (noticeTapTimer) {
+      clearTimeout(noticeTapTimer);
+      noticeTapTimer = null;
+    }
+    if (rateRightTapTimer) {
+      clearTimeout(rateRightTapTimer);
+      rateRightTapTimer = null;
+    }
+  }
+
+  document.getElementById('secretNoticeTag')?.addEventListener('click', () => {
+    noticeTapCount += 1;
+    if (noticeTapTimer) clearTimeout(noticeTapTimer);
+    noticeTapTimer = setTimeout(() => {
+      noticeTapCount = 0;
+      if (rateRightTapCount === 0) noticeStepUnlocked = false;
+    }, 1500);
+
+    if (noticeTapCount >= 5) {
+      noticeTapCount = 0;
+      rateRightTapCount = 0;
+      noticeStepUnlocked = true;
+      clearTimeout(noticeTapTimer);
+      noticeTapTimer = setTimeout(() => {
+        if (rateRightTapCount === 0) {
+          noticeStepUnlocked = false;
+        }
+      }, 3000);
+    }
+  });
+
+  document.getElementById('secretRateRightZone')?.addEventListener('click', () => {
+    if (!noticeStepUnlocked) return;
+
+    rateRightTapCount += 1;
+    if (rateRightTapTimer) clearTimeout(rateRightTapTimer);
+    rateRightTapTimer = setTimeout(() => {
+      rateRightTapCount = 0;
+    }, 1500);
+
+    if (rateRightTapCount >= 5) {
+      resetAdminComboTaps();
+      openPinBox();
+    }
+  });
+
+  let countryRates = JSON.parse(localStorage.getItem('pp18_country_rates_v1')) || {
+    SA: parseFloat(localStorage.getItem('pp18_rate')) || 32.00,
+    BD: 1.00,
+    AE: 32.60,
+    QA: 32.80,
+    OM: 310.00,
+    KW: 388.00,
+    BH: 318.00,
+    MY: 26.80
+  };
+
+  let selectedCustCountry = localStorage.getItem('pp18_cust_country_v1') || 'SA';
+  if (!COUNTRY_CONFIG[selectedCustCountry]) selectedCustCountry = 'SA';
+
+  let todayRate = typeof countryRates[selectedCustCountry] === 'number'
+    ? countryRates[selectedCustCountry]
+    : COUNTRY_CONFIG[selectedCustCountry].defaultRate;
+
+  let customerBonusPerThousandBdt = parseFloat(localStorage.getItem('pp18_cust_bonus_1k')) || 10.0;
+  let agentCommissionPct = parseFloat(localStorage.getItem('pp18_comm_pct')) || 1.0;
+  let officialB2BPhone = localStorage.getItem('pp18_official_b2b_phone') || '';
+  let noticeText = localStorage.getItem('pp18_notice') || 'প্রবাসী পে-তে স্বাগতম! ৬ মাস পর্যন্ত সাধারণ গ্রাহকের টাকা পাঠাতে কোনো খরচ নেই; এজেন্ট থেকে উত্তোলনে গ্রাহক বোনাস পাবেন এবং ডান পাশে ☰ মেনুতে ৩ মাসের স্টেটমেন্ট, সেটিংস ও QR স্ক্যানার রয়েছে।';
+  let custActionMode = 'send';
+  let agentActionMode = 'send';
+  let shutterOpen = { customer: false, agent: false };
+  let shutterTimers = { customer: null, agent: null };
+  let dailyPanelOpen = { customer: false, agent: false };
+  let pendingTxPayload = null;
+  let stagedSlipRecord = null;
+  let activeMenuRole = 'customer';
+  let camStream = null;
+  let camScanTimer = null;
+
+  let armedDeleteTxId = null;
+  let armedCancelKey = null;
+
+  let currentSession = JSON.parse(localStorage.getItem('pp18_user')) || null;
+  let savedLoginPhones = JSON.parse(localStorage.getItem('pp18_saved_login_phones')) || {
+    customer: '',
+    agent: '',
+    lastRole: 'customer'
+  };
+  let customersStore = JSON.parse(localStorage.getItem('pp18_customers')) || [];
+  let agentsStore = JSON.parse(localStorage.getItem('pp18_agents')) || [];
+  let txRecords = JSON.parse(localStorage.getItem('pp18_tx_records')) || [];
+  let inboxMessages = JSON.parse(localStorage.getItem('pp18_inbox_msgs')) || [];
+  let agentAdminThreads = JSON.parse(localStorage.getItem('pp18_agent_admin_threads')) || [];
+  let customerComplaints = JSON.parse(localStorage.getItem('pp18_customer_complaints')) || [];
+  let forgotPinRequests = JSON.parse(localStorage.getItem('pp18_forgot_pin_reqs')) || [];
+
+  document.getElementById('custCountrySelect').value = selectedCustCountry;
+  document.getElementById('adminRateSet').value = todayRate.toFixed(2);
+  document.getElementById('adminPerThousandBonus').value = customerBonusPerThousandBdt.toFixed(1);
+  document.getElementById('adminCommissionInput').value = agentCommissionPct.toFixed(1);
+  document.getElementById('adminOfficialB2BPhone').value = officialB2BPhone;
+  document.getElementById('adminNoticeInput').value = noticeText;
+  document.getElementById('liveNoticeText').innerText = noticeText;
+
+  function validateBdPhoneStrict(num) {
+    return /^01[3-9]\d{8}$/.test((num || '').trim());
+  }
+
+  function validateDocumentStrict(docRaw, region) {
+    const clean = (docRaw || '').trim().replace(/\s+/g, '');
+    if (!clean) return false;
+    if (/^\d+$/.test(clean)) {
+      if (region === 'sa') {
+        return /^[12]\d{9}$/.test(clean);
+      }
+      return /^(\d{10}|\d{13}|\d{17})$/.test(clean);
+    }
+    return /^[A-Za-z]{1,2}[A-Za-z0-9]{5,8}$/.test(clean);
+  }
+
+  function syncSavedLoginPhone() {
+    const roleSel = document.getElementById('loginRole');
+    const phoneInp = document.getElementById('loginPhone');
+    if (!roleSel || !phoneInp) return;
+    const r = roleSel.value;
+    let ph = savedLoginPhones[r] || '';
+    if (!ph) {
+      if (r === 'customer' && customersStore.length) ph = customersStore[0].phone;
+      if (r === 'agent' && agentsStore.length) ph = agentsStore[0].phone;
+    }
+    if (ph) {
+      phoneInp.value = ph;
+    }
+  }
+
+  function toggleDailyTransactions(role) {
+    dailyPanelOpen[role] = !dailyPanelOpen[role];
+    renderDailyTransactions(role);
+  }
+
+  function renderDailyTransactions(role) {
+    const box = document.getElementById(role === 'customer' ? 'dailyDetailCust' : 'dailyDetailAgent');
+    const btn = document.getElementById(role === 'customer' ? 'btnDailyCust' : 'btnDailyAgent');
+    if (!box || !btn) return;
+
+    const isOpen = !!dailyPanelOpen[role];
+    btn.classList.toggle('active', isOpen);
+    if (!isOpen) {
+      box.classList.add('hidden');
+      box.innerHTML = '';
+      return;
+    }
+
+    box.classList.remove('hidden');
+    if (!currentSession) {
+      box.innerHTML = '<div style="font-size:12px;color:var(--muted);">লগইন করলে প্রতিদিনের লেনদেন দেখাবে।</div>';
+      return;
+    }
+
+    const now = new Date();
+    const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    const mine = txRecords.filter(r => r.ownerRole === role && r.ownerPhone === currentSession.phone);
+    const todayItems = mine.filter(r => (r.ts || now.getTime()) >= startOfToday);
+
+    const totalIn = todayItems.filter(r => r.direction === 'IN').reduce((s, r) => s + (parseFloat(r.sar) || 0), 0);
+    const totalOut = todayItems.filter(r => r.direction !== 'IN').reduce((s, r) => s + (parseFloat(r.sar) || 0), 0);
+
+    const listHtml = todayItems.length
+      ? todayItems.map(r => `
+          <div style="background:#ffffff;border:1px solid #fde68a;border-radius:10px;padding:7px 9px;margin-top:6px;font-size:11.5px;">
+            <div style="display:flex;justify-content:space-between;font-weight:800;">
+              <span>${r.typeLabel}</span>
+              <span style="color:${r.direction === 'IN' ? '#059669' : 'var(--pink-dark)'};">${r.direction === 'IN' ? '+' : '-'}${r.sar} ${r.curCode || 'SAR'}</span>
+            </div>
+            <div style="font-size:10.5px;color:var(--muted);margin-top:2px;">${r.bdt} ৳ • ${r.time}</div>
+          </div>
+        `).join('')
+      : '<div style="font-size:11.5px;color:var(--muted);margin-top:6px;">আজ এখনো কোনো লেনদেন হয়নি।</div>';
+
+    box.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:800;color:#78350f;">
+        <span>আজকের লেনদেন (${todayItems.length}টি)</span>
+        <span>আসা: +${totalIn.toFixed(2)} • যাওয়া: -${totalOut.toFixed(2)}</span>
+      </div>
+      ${listHtml}
+    `;
+  }
+
+  function triggerAdminSyncUpdate() {
+    const st = document.getElementById('menuSyncStatusMsg');
+    if (st) {
+      st.className = 'ok-text';
+      st.innerText = 'আপডেট হচ্ছে...';
+    }
+    if (dbRef) {
+      dbRef.once('value').then((snap) => {
+        const d = snap.val();
+        if (d) {
+          if (Array.isArray(d.customers)) customersStore = d.customers;
+          if (Array.isArray(d.agents)) agentsStore = d.agents;
+          if (Array.isArray(d.txRecords)) txRecords = d.txRecords;
+          if (Array.isArray(d.inboxMessages)) inboxMessages = d.inboxMessages;
+          if (Array.isArray(d.agentAdminThreads)) agentAdminThreads = d.agentAdminThreads;
+          if (Array.isArray(d.customerComplaints)) customerComplaints = d.customerComplaints;
+          if (Array.isArray(d.forgotPinRequests)) forgotPinRequests = d.forgotPinRequests;
+          if (typeof d.customerBonusPerThousandBdt === 'number') customerBonusPerThousandBdt = d.customerBonusPerThousandBdt;
+          if (typeof d.agentCommissionPct === 'number') agentCommissionPct = d.agentCommissionPct;
+          if (typeof d.officialB2BPhone === 'string') officialB2BPhone = d.officialB2BPhone;
+          if (d.noticeText) noticeText = d.noticeText;
+          if (d.countryRates && typeof d.countryRates === 'object') {
+            countryRates = { ...countryRates, ...d.countryRates };
+          }
+          if (d.selectedCustCountry && COUNTRY_CONFIG[d.selectedCustCountry]) {
+            selectedCustCountry = d.selectedCustCountry;
+          }
+          todayRate = typeof countryRates[selectedCustCountry] === 'number'
+            ? countryRates[selectedCustCountry]
+            : getActiveCountryInfo().defaultRate;
+          saveLocalOnly();
+        }
+        refreshScreen();
+        renderThreeMonthStatement();
+        if (currentSession && currentSession.role === 'agent') renderAgentDirectChatList();
+        if (currentSession && currentSession.role === 'customer') renderCustomerComplaintsInMenu();
+        if (st) {
+          st.className = 'ok-text';
+          st.innerText = '✓ এডমিনের সব নতুন তথ্য ও সেটিংস আপডেট হয়েছে!';
+        }
+      }).catch(() => {
+        refreshScreen();
+        if (st) {
+          st.className = 'ok-text';
+          st.innerText = '✓ লোকাল ডেটা ও সেটিংস আপডেট হয়েছে।';
+        }
+      });
+    } else {
+      refreshScreen();
+      renderThreeMonthStatement();
+      if (currentSession && currentSession.role === 'agent') renderAgentDirectChatList();
+      if (currentSession && currentSession.role === 'customer') renderCustomerComplaintsInMenu();
+      if (st) {
+        st.className = 'ok-text';
+        st.innerText = '✓ নতুন তথ্য ও সেটিংস আপডেট হয়েছে!';
+      }
+    }
+  }
+
+  function toggleAdminSection(sectionKey) {
+    const bodyEl = document.getElementById('body_' + sectionKey);
+    const icoEl = document.getElementById('ico_' + sectionKey);
+    if (!bodyEl) return;
+    const isHidden = bodyEl.classList.contains('hidden');
+    if (isHidden) {
+      bodyEl.classList.remove('hidden');
+      if (icoEl) icoEl.innerText = '▲';
+    } else {
+      bodyEl.classList.add('hidden');
+      if (icoEl) icoEl.innerText = '▼';
+    }
+  }
+
+  function getActiveCountryInfo() {
+    return COUNTRY_CONFIG[selectedCustCountry] || COUNTRY_CONFIG.SA;
+  }
+
+  function syncCountryRateAdminUI() {
+    const info = getActiveCountryInfo();
+    const rateVal = typeof countryRates[selectedCustCountry] === 'number'
+      ? countryRates[selectedCustCountry]
+      : info.defaultRate;
+    todayRate = rateVal;
+    const lbl = document.getElementById('lblAdminCountryRate');
+    const inp = document.getElementById('adminRateSet');
+    if (lbl) {
+      lbl.innerText = `${info.nameBn} (${info.code}) রেট — ১ ${info.code} = কত টাকা (কম/বেশি করতে পারেন):`;
+    }
+    if (inp && document.activeElement !== inp) {
+      inp.value = rateVal.toFixed(2);
+    }
+  }
+
+  function handleCustomerCountryChange() {
+    const sel = document.getElementById('custCountrySelect');
+    if (!sel || !COUNTRY_CONFIG[sel.value]) return;
+    selectedCustCountry = sel.value;
+    const info = getActiveCountryInfo();
+    if (typeof countryRates[selectedCustCountry] !== 'number') {
+      countryRates[selectedCustCountry] = info.defaultRate;
+    }
+    todayRate = countryRates[selectedCustCountry];
+    saveData();
+    syncCountryRateAdminUI();
+    updateShutterLabels();
+    recalcAll();
+  }
+
+  function toggleInputVisibility(inputId, btnEl) {
+    const inp = document.getElementById(inputId);
+    if (!inp) return;
+    if (inp.type === 'password') {
+      inp.type = 'text';
+      if (btnEl) btnEl.innerText = '🙈';
+    } else {
+      inp.type = 'password';
+      if (btnEl) btnEl.innerText = '👁';
+    }
+  }
+
+  function pushCloudState() {
+    if (!dbRef) return;
+    dbRef.set({
+      adminCode,
+      todayRate,
+      countryRates,
+      selectedCustCountry,
+      customerBonusPerThousandBdt,
+      agentCommissionPct,
+      officialB2BPhone,
+      noticeText,
+      customers: customersStore,
+      agents: agentsStore,
+      txRecords,
+      inboxMessages,
+      agentAdminThreads,
+      customerComplaints,
+      forgotPinRequests
+    }).catch(() => {});
+  }
+
+  function attachCloudListener() {
+    if (!dbRef) return;
+    dbRef.on('value', (snap) => {
+      const d = snap.val();
+      if (!d) return;
+      if (d.adminCode && isValidAdminPinFormat(String(d.adminCode))) {
+        adminCode = String(d.adminCode);
+      }
+      if (d.countryRates && typeof d.countryRates === 'object') {
+        countryRates = { ...countryRates, ...d.countryRates };
+      }
+      if (d.selectedCustCountry && COUNTRY_CONFIG[d.selectedCustCountry]) {
+        selectedCustCountry = d.selectedCustCountry;
+        document.getElementById('custCountrySelect').value = selectedCustCountry;
+      }
+      if (typeof d.todayRate === 'number' && d.todayRate > 0) {
+        todayRate = d.todayRate;
+        countryRates[selectedCustCountry] = todayRate;
+      } else {
+        todayRate = countryRates[selectedCustCountry] || getActiveCountryInfo().defaultRate;
+      }
+      syncCountryRateAdminUI();
+
+      if (typeof d.customerBonusPerThousandBdt === 'number' && d.customerBonusPerThousandBdt >= 0) {
+        customerBonusPerThousandBdt = d.customerBonusPerThousandBdt;
+        document.getElementById('adminPerThousandBonus').value = customerBonusPerThousandBdt.toFixed(1);
+      }
+      if (typeof d.agentCommissionPct === 'number' && d.agentCommissionPct >= 0) {
+        agentCommissionPct = d.agentCommissionPct;
+        document.getElementById('adminCommissionInput').value = agentCommissionPct.toFixed(1);
+      }
+      if (typeof d.officialB2BPhone === 'string') {
+        officialB2BPhone = d.officialB2BPhone;
+        document.getElementById('adminOfficialB2BPhone').value = officialB2BPhone;
+      }
+      if (d.noticeText) {
+        noticeText = d.noticeText;
+        document.getElementById('adminNoticeInput').value = noticeText;
+        document.getElementById('liveNoticeText').innerText = noticeText;
+      }
+      if (Array.isArray(d.customers)) customersStore = d.customers;
+      if (Array.isArray(d.agents)) agentsStore = d.agents;
+      if (Array.isArray(d.txRecords)) txRecords = d.txRecords;
+      if (Array.isArray(d.inboxMessages)) inboxMessages = d.inboxMessages;
+      if (Array.isArray(d.agentAdminThreads)) agentAdminThreads = d.agentAdminThreads;
+      if (Array.isArray(d.customerComplaints)) customerComplaints = d.customerComplaints;
+      if (Array.isArray(d.forgotPinRequests)) forgotPinRequests = d.forgotPinRequests;
+
+      saveLocalOnly();
+      refreshScreen();
+    });
+  }
+
+  function saveLocalOnly() {
+    localStorage.setItem('pp18_admin_pin_v8', adminCode);
+    localStorage.setItem('pp18_rate', todayRate);
+    localStorage.setItem('pp18_country_rates_v1', JSON.stringify(countryRates));
+    localStorage.setItem('pp18_cust_country_v1', selectedCustCountry);
+    localStorage.setItem('pp18_cust_bonus_1k', customerBonusPerThousandBdt);
+    localStorage.setItem('pp18_comm_pct', agentCommissionPct);
+    localStorage.setItem('pp18_official_b2b_phone', officialB2BPhone);
+    localStorage.setItem('pp18_notice', noticeText);
+    localStorage.setItem('pp18_user', JSON.stringify(currentSession));
+    localStorage.setItem('pp18_saved_login_phones', JSON.stringify(savedLoginPhones));
+    localStorage.setItem('pp18_customers', JSON.stringify(customersStore));
+    localStorage.setItem('pp18_agents', JSON.stringify(agentsStore));
+    localStorage.setItem('pp18_tx_records', JSON.stringify(txRecords));
+    localStorage.setItem('pp18_inbox_msgs', JSON.stringify(inboxMessages));
+    localStorage.setItem('pp18_agent_admin_threads', JSON.stringify(agentAdminThreads));
+    localStorage.setItem('pp18_customer_complaints', JSON.stringify(customerComplaints));
+    localStorage.setItem('pp18_forgot_pin_reqs', JSON.stringify(forgotPinRequests));
+  }
+
+  function saveData() {
+    saveLocalOnly();
+    pushCloudState();
+  }
+
+  function setAuthTab(mode) {
+    const tLogin = document.getElementById('tabLoginMode');
+    const tSignup = document.getElementById('tabSignupMode');
+    const pLogin = document.getElementById('loginPanel');
+    const pSignup = document.getElementById('signupPanel');
+
+    document.getElementById('loginErr').innerText = '';
+    document.getElementById('signupErr').innerText = '';
+
+    if (mode === 'login') {
+      tLogin.className = 'role-option active';
+      tSignup.className = 'role-option';
+      pLogin.classList.remove('hidden');
+      pSignup.classList.add('hidden');
+      syncSavedLoginPhone();
+    } else {
+      tSignup.className = 'role-option active';
+      tLogin.className = 'role-option';
+      pSignup.classList.remove('hidden');
+      pLogin.classList.add('hidden');
+    }
+  }
+
+  function performUserLogin() {
+    const role = document.getElementById('loginRole').value;
+    const phone = document.getElementById('loginPhone').value.trim();
+    const pin = document.getElementById('loginPin').value.trim();
+    const errEl = document.getElementById('loginErr');
+
+    if (!validateBdPhoneStrict(phone)) {
+      errEl.className = 'err-text';
+      errEl.innerText = 'সঠিক নাম্বার দিন (সঠিক ১১ ডিজিটের বাংলাদেশি মোবাইল নম্বর দিন)।';
+      return;
+    }
+    if (!validFourPin(pin)) {
+      errEl.className = 'err-text';
+      errEl.innerText = 'সঠিক ৪ সংখ্যার পিন নম্বর দিন।';
+      return;
+    }
+
+    const acc = role === 'customer'
+      ? customersStore.find(c => c.phone === phone)
+      : agentsStore.find(a => a.phone === phone);
+
+    if (!acc) {
+      errEl.className = 'err-text';
+      errEl.innerText = 'এই নম্বর ও ধরনে কোনো অ্যাকাউন্ট পাওয়া যায়নি (বা বাতিল করা হয়েছে)।';
+      return;
+    }
+
+    if ((acc.pin || '1234') !== pin) {
+      errEl.className = 'err-text';
+      errEl.innerText = 'পিন নম্বর ভুল হয়েছে। পুনরায় চেষ্টা করুন বা ডকুমেন্টসসহ রিসেট আবেদন পাঠান।';
+      return;
+    }
+
+    errEl.innerText = '';
+    savedLoginPhones[role] = phone;
+    savedLoginPhones.lastRole = role;
+    shutterOpen = { customer: false, agent: false };
+    currentSession = {
+      role,
+      name: acc.name,
+      phone: acc.phone,
+      region: acc.region || 'sa',
+      avatarDataUrl: acc.avatarDataUrl || ''
+    };
+    document.getElementById('loginPin').value = '';
+    saveData();
+    refreshScreen();
+  }
+
+  function toggleForgotPinBox() {
+    document.getElementById('forgotPinPanel').classList.toggle('hidden');
+    document.getElementById('forgotPinMsg').innerText = '';
+  }
+
+  function submitForgotPinRequest() {
+    const name = document.getElementById('fpName').value.trim();
+    const phone = document.getElementById('fpPhone').value.trim();
+    const docId = document.getElementById('fpDocId').value.trim();
+    const desiredPin = document.getElementById('fpDesiredPin').value.trim();
+    const msgEl = document.getElementById('forgotPinMsg');
+
+    if (!name) {
+      msgEl.className = 'err-text';
+      msgEl.innerText = 'আপনার পূর্ণ নাম লিখুন।';
+      return;
+    }
+    if (!validateBdPhoneStrict(phone)) {
+      msgEl.className = 'err-text';
+      msgEl.innerText = 'সঠিক নাম্বার দিন (সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন)।';
+      return;
+    }
+    if (!validateDocumentStrict(docId, 'bd') && !validateDocumentStrict(docId, 'sa')) {
+      msgEl.className = 'err-text';
+      msgEl.innerText = 'সঠিক নাম্বার দিন (এনআইডি / জন্ম নিবন্ধন / আকামা / পাসপোর্ট নম্বর সঠিক নয়)।';
+      return;
+    }
+    if (!validFourPin(desiredPin)) {
+      msgEl.className = 'err-text';
+      msgEl.innerText = 'নতুন ৪ সংখ্যার পিন দিন।';
+      return;
+    }
+
+    const stamp = getFormattedTimestamp();
+    forgotPinRequests.unshift({
+      id: 'FP-' + Math.floor(100000 + Math.random() * 900000),
+      name,
+      phone,
+      docId,
+      desiredPin,
+      time: stamp,
+      status: 'pending'
+    });
+    if (forgotPinRequests.length > 100) {
+      forgotPinRequests = forgotPinRequests.slice(0, 100);
+    }
+
+    document.getElementById('fpName').value = '';
+    document.getElementById('fpPhone').value = '';
+    document.getElementById('fpDocId').value = '';
+    document.getElementById('fpDesiredPin').value = '';
+
+    msgEl.className = 'ok-text';
+    msgEl.innerText = 'আপনার ডকুমেন্টসসহ পিন রিসেট আবেদন প্রবাসী পে অফিসিয়ালিতে পাঠানো হয়েছে।';
+    saveData();
+    renderAdminForgotPinRequests();
+  }
+
+  function syncNewAgentDocLabel() {
+    const reg = document.getElementById('newAgRegion').value;
+    const lbl = document.getElementById('lblNewAgDocId');
+    const inp = document.getElementById('newAgDocId');
+    if (reg === 'sa') {
+      lbl.innerText = 'আকামা (১০ ডিজিট) অথবা পাসপোর্ট নম্বর:';
+      inp.placeholder = 'আকামা (১০ ডিজিট) বা পাসপোর্ট নম্বর লিখুন';
+    } else {
+      lbl.innerText = 'এনআইডি / জন্ম নিবন্ধন / পাসপোর্ট নম্বর:';
+      inp.placeholder = 'NID / জন্ম নিবন্ধন / পাসপোর্ট নম্বর লিখুন';
+    }
+  }
+
+  function generateAgentRefCode() {
+    return 'REF-' + Math.floor(100000 + Math.random() * 900000);
+  }
+
+  function createAgentFromAdminBoard() {
+    const name = document.getElementById('newAgName').value.trim();
+    const address = document.getElementById('newAgAddress').value.trim();
+    const region = document.getElementById('newAgRegion').value;
+    const docId = document.getElementById('newAgDocId').value.trim();
+    const phone = document.getElementById('newAgPhone').value.trim();
+    const pin = document.getElementById('newAgPin').value.trim();
+    const msgEl = document.getElementById('adminCreateAgentMsg');
+
+    if (!name) {
+      msgEl.className = 'err-text';
+      msgEl.innerText = 'এজেন্টের নাম লিখুন।';
+      return;
+    }
+    if (!address) {
+      msgEl.className = 'err-text';
+      msgEl.innerText = 'এজেন্টের ঠিকানা লিখুন।';
+      return;
+    }
+    if (!validateDocumentStrict(docId, region)) {
+      msgEl.className = 'err-text';
+      msgEl.innerText = 'সঠিক নাম্বার দিন (এনআইডি / জন্ম নিবন্ধন / আকামা / পাসপোর্ট নম্বর সঠিক নয়)।';
+      return;
+    }
+    if (!validateBdPhoneStrict(phone)) {
+      msgEl.className = 'err-text';
+      msgEl.innerText = 'সঠিক নাম্বার দিন (সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন)।';
+      return;
+    }
+    if (agentsStore.some(a => a.phone === phone)) {
+      msgEl.className = 'err-text';
+      msgEl.innerText = 'এই নম্বর দিয়ে ইতিমধ্যে একটি এজেন্ট অ্যাকাউন্ট খোলা হয়েছে! একটি নম্বরে শুধু ১টি এজেন্ট অ্যাকাউন্ট খোলা যাবে।';
+      return;
+    }
+    if (!validFourPin(pin)) {
+      msgEl.className = 'err-text';
+      msgEl.innerText = 'এজেন্টের জন্য ৪ সংখ্যার পিন দিন।';
+      return;
+    }
+
+    const refCode = generateAgentRefCode();
+    agentsStore.unshift({
+      phone,
+      name,
+      address,
+      region,
+      docId,
+      pin,
+      refCode,
+      refVerified: false,
+      limit: 0,
+      earnedCommission: 0,
+      avatarDataUrl: '',
+      createdAt: Date.now()
+    });
+
+    savedLoginPhones.agent = phone;
+
+    document.getElementById('newAgName').value = '';
+    document.getElementById('newAgAddress').value = '';
+    document.getElementById('newAgDocId').value = '';
+    document.getElementById('newAgPhone').value = '';
+    document.getElementById('newAgPin').value = '';
+
+    msgEl.className = 'ok-text';
+    msgEl.innerText = `এজেন্ট অ্যাকাউন্ট তৈরি হয়েছে! রেফারেন্স কোড: ${refCode}`;
+
+    saveData();
+    refreshScreen();
+  }
+
+  function renderAdminGeneratedRefCodes() {
+    const box = document.getElementById('adminGeneratedRefList');
+    if (!box) return;
+    if (!agentsStore.length) {
+      box.innerHTML = '';
+      return;
+    }
+    box.innerHTML = agentsStore.map(ag => `
+      <div class="chat-bubble chat-from-admin">
+        <div style="font-size:11px;font-weight:800;color:#78350f;">
+          ${ag.name} • ${ag.phone} • কোড: <strong>${ag.refCode}</strong>
+        </div>
+        <div style="font-size:10.5px;color:var(--muted);margin-top:2px;">
+          ${ag.region === 'sa' ? 'সৌদি আরব' : 'বাংলাদেশ'} • ডকুমেন্ট: ${ag.docId || '-'} • ঠিকানা: ${ag.address || '-'} [${ag.refVerified ? 'কোড যাচাইকৃত' : 'কোড বসানো বাকি'}]
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function verifyAgentReferenceCode() {
+    if (!currentSession || currentSession.role !== 'agent') return;
+    const rawInput = document.getElementById('agentRefCodeInput').value || '';
+    const enteredRef = rawInput.replace(/\s+/g, '').toUpperCase();
+    const msgEl = document.getElementById('agentRefVerifyMsg');
+    const ag = agentsStore.find(a => a.phone === currentSession.phone);
+
+    if (!ag) {
+      msgEl.className = 'err-text';
+      msgEl.innerText = 'এজেন্ট অ্যাকাউন্ট পাওয়া যায়নি।';
+      return;
+    }
+
+    const expectedRef = String(ag.refCode || '').replace(/\s+/g, '').toUpperCase();
+
+    if (!enteredRef || enteredRef !== expectedRef) {
+      msgEl.className = 'err-text';
+      msgEl.innerText = `রেফারেন্স কোড সঠিক নয় (প্রত্যাশিত: ${expectedRef || 'নেই'})। প্রবাসী পে অফিসিয়ালি বোর্ড থেকে প্রাপ্ত কোড দিন।`;
+      return;
+    }
+
+    ag.refCode = expectedRef;
+    ag.refVerified = true;
+    msgEl.className = 'ok-text';
+    msgEl.innerText = 'রেফারেন্স কোড সঠিক! আপনার এজেন্ট অ্যাকাউন্ট সক্রিয় হয়েছে।';
+    saveData();
+    refreshAgentRefStatusUI();
+    renderAdminGeneratedRefCodes();
+  }
+
+  function refreshAgentRefStatusUI() {
+    if (!currentSession || currentSession.role !== 'agent') return;
+    const ag = agentsStore.find(a => a.phone === currentSession.phone);
+    const refBox = document.getElementById('agentRefActivationBox');
+    const stText = document.getElementById('agentRefStatusText');
+    if (!ag) return;
+
+    if (ag.refVerified) {
+      refBox.classList.add('hidden');
+      stText.innerText = `✓ যাচাইকৃত এজেন্ট (${ag.refCode || ''})`;
+    } else {
+      refBox.classList.remove('hidden');
+      stText.innerText = 'রেফারেন্স কোড যাচাই প্রয়োজন';
+    }
+  }
+
+  function renderAdminDirectoryAndHistory() {
+    const q = (document.getElementById('adminNumberSearchInput')?.value || '').trim();
+    const searchHistBox = document.getElementById('adminSearchedUserHistoryBox');
+    const agListBox = document.getElementById('adminUnlimitedAgentsList');
+    const cuListBox = document.getElementById('adminUnlimitedCustomersList');
+
+    const filteredAgents = q ? agentsStore.filter(a => a.phone.includes(q)) : agentsStore;
+    const filteredCustomers = q ? customersStore.filter(c => c.phone.includes(q)) : customersStore;
+
+    if (searchHistBox) {
+      if (!q) {
+        searchHistBox.innerHTML = '';
+      } else {
+        const matchedAg = agentsStore.find(a => a.phone === q);
+        const matchedCu = customersStore.find(c => c.phone === q);
+        const matchingRecords = txRecords.filter(r => r.ownerPhone === q);
+
+        if (!matchedAg && !matchedCu && !matchingRecords.length) {
+          searchHistBox.innerHTML = `<div class="err-text">${q} নম্বরে কোনো এজেন্ট বা সাধারণ গ্রাহক অ্যাকাউন্ট পাওয়া যায়নি।</div>`;
+        } else {
+          const accBadge = matchedAg
+            ? `এজেন্ট: ${matchedAg.name} (${matchedAg.phone}) • ব্যালেন্স: ${matchedAg.limit.toFixed(2)} SAR`
+            : (matchedCu ? `সাধারণ গ্রাহক: ${matchedCu.name} (${matchedCu.phone}) • ব্যালেন্স: ${matchedCu.balance.toFixed(2)}` : `নম্বর: ${q}`);
+
+          const histHtml = matchingRecords.length
+            ? matchingRecords.map(r => `
+                <div class="chat-bubble ${r.direction === 'IN' ? 'chat-from-admin' : 'chat-from-agent'}">
+                  <strong>${r.typeLabel}</strong> • ${r.direction === 'IN' ? '+' : '-'}${r.sar} ${r.curCode || 'SAR'} (${r.bdt}৳)
+                  <div style="font-size:10.5px;color:var(--muted);">ID: ${r.id} • ${r.fromPhone} → ${r.toPhone} • ${r.time}</div>
+                </div>
+              `).join('')
+            : '<p style="font-size:11.5px;color:var(--muted);">এই নম্বরের কোনো লেনদেন হিস্ট্রি নেই।</p>';
+
+          searchHistBox.innerHTML = `
+            <div class="b2b-request-box" style="margin-bottom:8px;">
+              <div style="font-size:12px;font-weight:800;color:#1e293b;margin-bottom:6px;">${accBadge}</div>
+              <div style="font-size:11.5px;font-weight:800;color:var(--pink-dark);margin-bottom:4px;">সব হিস্ট্রি (${matchingRecords.length}টি):</div>
+              <div style="max-height:170px;overflow-y:auto;">${histHtml}</div>
+            </div>
+          `;
+        }
+      }
+    }
+
+    if (agListBox) {
+      agListBox.innerHTML = filteredAgents.length
+        ? filteredAgents.map(a => `
+            <div class="agent-card" onclick="selectSearchNumber('${a.phone}')" style="cursor:pointer;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong>${a.name}</strong>
+                <span class="gold-pill">${a.limit.toFixed(2)} SAR</span>
+              </div>
+              <div style="font-size:11px;color:var(--muted);">🇧🇩 ${a.phone} • কোড: ${a.refCode} • ঠিকানা: ${a.address || '-'}</div>
+            </div>
+          `).join('')
+        : '<p style="font-size:11.5px;color:var(--muted);">কোনো এজেন্ট নেই।</p>';
+    }
+
+    if (cuListBox) {
+      cuListBox.innerHTML = filteredCustomers.length
+        ? filteredCustomers.map(c => `
+            <div class="agent-card" onclick="selectSearchNumber('${c.phone}')" style="cursor:pointer;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong>${c.name}</strong>
+                <span class="gold-pill">${c.balance.toFixed(2)}</span>
+              </div>
+              <div style="font-size:11px;color:var(--muted);">🇧🇩 ${c.phone} • ${c.region === 'sa' ? 'সৌদি আরব' : 'বাংলাদেশ'} • ডকুমেন্ট: ${c.docId || '-'}</div>
+            </div>
+          `).join('')
+        : '<p style="font-size:11.5px;color:var(--muted);">কোনো সাধারণ গ্রাহক নেই।</p>';
+    }
+  }
+
+  function selectSearchNumber(phone) {
+    const inp = document.getElementById('adminNumberSearchInput');
+    if (inp) {
+      inp.value = phone;
+      renderAdminDirectoryAndHistory();
+    }
+  }
+
+  function armCancelAccount(role, phone) {
+    armedCancelKey = `${role}:${phone}`;
+    renderAdminCancelLists();
+  }
+
+  function cancelArmedAccount() {
+    armedCancelKey = null;
+    renderAdminCancelLists();
+  }
+
+  function confirmCancelAccount(role, phone) {
+    const msgEl = document.getElementById('adminCancelAccountMsg');
+    if (role === 'agent') {
+      const target = agentsStore.find(a => a.phone === phone);
+      agentsStore = agentsStore.filter(a => a.phone !== phone);
+      if (msgEl && target) {
+        msgEl.className = 'ok-text';
+        msgEl.innerText = `এজেন্ট ${target.name} (${phone}) বাতিল করা হয়েছে।`;
+      }
+    } else {
+      const target = customersStore.find(c => c.phone === phone);
+      customersStore = customersStore.filter(c => c.phone !== phone);
+      if (msgEl && target) {
+        msgEl.className = 'ok-text';
+        msgEl.innerText = `সাধারণ গ্রাহক ${target.name} (${phone}) বাতিল করা হয়েছে।`;
+      }
+    }
+
+    if (currentSession && currentSession.role === role && currentSession.phone === phone) {
+      currentSession = null;
+    }
+    armedCancelKey = null;
+    saveData();
+    refreshScreen();
+  }
+
+  function renderAdminCancelLists() {
+    const agBox = document.getElementById('adminCancelAgentsList');
+    const cuBox = document.getElementById('adminCancelCustomersList');
+
+    if (agBox) {
+      agBox.innerHTML = agentsStore.length
+        ? agentsStore.map(a => {
+            const key = `agent:${a.phone}`;
+            const isArmed = armedCancelKey === key;
+            return `
+              <div class="agent-card" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                <div>
+                  <strong style="font-size:12.5px;">${a.name}</strong>
+                  <div style="font-size:11px;color:var(--muted);">🇧🇩 ${a.phone} • ${a.limit.toFixed(2)} SAR</div>
+                </div>
+                <div style="display:flex;gap:4px;">
+                  ${isArmed
+                    ? `<button type="button" class="btn-confirm-danger" onclick="confirmCancelAccount('agent', '${a.phone}')">নিশ্চিত বাতিল করুন</button>
+                       <button type="button" class="slip-btn" onclick="cancelArmedAccount()">না</button>`
+                    : `<button type="button" class="del-tx-btn" onclick="armCancelAccount('agent', '${a.phone}')">এজেন্ট বাতিল করুন</button>`
+                  }
+                </div>
+              </div>
+            `;
+          }).join('')
+        : '<p style="font-size:11.5px;color:var(--muted);">কোনো এজেন্ট নেই।</p>';
+    }
+
+    if (cuBox) {
+      cuBox.innerHTML = customersStore.length
+        ? customersStore.map(c => {
+            const key = `customer:${c.phone}`;
+            const isArmed = armedCancelKey === key;
+            return `
+              <div class="agent-card" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                <div>
+                  <strong style="font-size:12.5px;">${c.name}</strong>
+                  <div style="font-size:11px;color:var(--muted);">🇧🇩 ${c.phone} • ${c.balance.toFixed(2)}</div>
+                </div>
+                <div style="display:flex;gap:4px;">
+                  ${isArmed
+                    ? `<button type="button" class="btn-confirm-danger" onclick="confirmCancelAccount('customer', '${c.phone}')">নিশ্চিত বাতিল করুন</button>
+                       <button type="button" class="slip-btn" onclick="cancelArmedAccount()">না</button>`
+                    : `<button type="button" class="del-tx-btn" onclick="armCancelAccount('customer', '${c.phone}')">গ্রাহক বাতিল করুন</button>`
+                  }
+                </div>
+              </div>
+            `;
+          }).join('')
+        : '<p style="font-size:11.5px;color:var(--muted);">কোনো সাধারণ গ্রাহক নেই।</p>';
+    }
+  }
+
+  function armDeleteHistory(recId, role) {
+    armedDeleteTxId = recId;
+    drawSeparateHistories();
+  }
+
+  function cancelArmedDelete(role) {
+    armedDeleteTxId = null;
+    drawSeparateHistories();
+  }
+
+  function confirmDeleteHistory(recId, role) {
+    const idx = txRecords.findIndex(r => r.id === recId && (!currentSession || r.ownerPhone === currentSession.phone));
+    if (idx === -1) return;
+
+    txRecords.splice(idx, 1);
+    armedDeleteTxId = null;
+    const msgEl = document.getElementById(role === 'customer' ? 'custHistoryMsg' : 'agentHistoryMsg');
+    if (msgEl) {
+      msgEl.className = 'ok-text';
+      msgEl.innerText = `হিস্ট্রি আইডি ${recId} ডিলিট করা হয়েছে।`;
+    }
+    saveData();
+    drawSeparateHistories();
+    renderDailyTransactions(role);
+    renderAdminDirectoryAndHistory();
+  }
+
+  function drawSeparateHistories() {
+    const cBox = document.getElementById('custHistoryBox');
+    const aBox = document.getElementById('agentHistoryBox');
+
+    if (currentSession && currentSession.role === 'customer' && cBox) {
+      const list = txRecords.filter(r => r.ownerRole === 'customer' && r.ownerPhone === currentSession.phone);
+      if (!list.length) {
+        cBox.innerHTML = '<p style="font-size:12.5px;color:var(--muted);">আপনার কোনো লেনদেনের হিস্ট্রি নেই।</p>';
+      } else {
+        cBox.innerHTML = list.map(r => {
+          const isArmed = armedDeleteTxId === r.id;
+          return `
+            <div class="tx-card-item ${r.direction === 'IN' ? 'tx-card-in' : ''}">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong style="color:${r.direction === 'IN' ? '#059669' : 'var(--pink)'};font-size:13px;">${r.typeLabel}</strong>
+                <span class="gold-pill">${r.direction === 'IN' ? '+' : '-'}${r.sar} ${r.curCode || 'SAR'}</span>
+              </div>
+              <div style="font-size:12px;margin-top:4px;">${r.direction === 'IN' ? 'প্রেরক' : 'প্রাপক'}: <strong>${r.direction === 'IN' ? r.fromPhone : r.toPhone}</strong> • সমমূল্য: <strong>${r.bdt} ৳</strong></div>
+              <div style="font-size:11.5px;color:#059669;font-weight:700;margin-top:2px;">খরচ: ${r.feeBdt || '0.00'} ৳ • বোনাস: +${r.bonusBdt || '0.00'} ৳</div>
+              <div class="tx-time-badge">🕒 ${r.time}</div>
+              <div class="tx-meta">আইডি: ${r.id} • রেট: ${r.rate} ৳</div>
+              <div class="tx-actions">
+                ${isArmed
+                  ? `<div style="display:flex;gap:4px;">
+                       <button type="button" class="btn-confirm-danger" onclick="confirmDeleteHistory('${r.id}', 'customer')">নিশ্চিত ডিলিট করুন</button>
+                       <button type="button" class="slip-btn" onclick="cancelArmedDelete('customer')">বাতিল</button>
+                     </div>`
+                  : `<button type="button" class="del-tx-btn" onclick="armDeleteHistory('${r.id}', 'customer')">🗑 ডিলিট</button>`
+                }
+                <button type="button" class="slip-btn" onclick="openSlipById('${r.id}')">🧾 রিসিট/স্লিপ দেখুন</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    if (currentSession && currentSession.role === 'agent' && aBox) {
+      const list = txRecords.filter(r => r.ownerRole === 'agent' && r.ownerPhone === currentSession.phone);
+      if (!list.length) {
+        aBox.innerHTML = '<p style="font-size:12.5px;color:var(--muted);">এই এজেন্টের কোনো হিস্ট্রি নেই।</p>';
+      } else {
+        aBox.innerHTML = list.map(r => {
+          const isArmed = armedDeleteTxId === r.id;
+          return `
+            <div class="tx-card-item agent-tx-card ${r.direction === 'IN' ? 'tx-card-in' : ''}">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong style="color:${r.direction === 'IN' ? '#059669' : 'var(--agent-dark)'};font-size:13px;">${r.typeLabel}</strong>
+                <span class="gold-pill">${r.direction === 'IN' ? '+' : '-'}${r.sar} ${r.curCode || 'SAR'}</span>
+              </div>
+              <div style="font-size:12px;margin-top:4px;">${r.direction === 'IN' ? 'উৎস/প্রেরক' : 'প্রাপক'}: <strong>${r.direction === 'IN' ? r.fromPhone : r.toPhone}</strong> • সমমূল্য: <strong>${r.bdt} ৳</strong></div>
+              <div style="font-size:11.5px;color:#059669;font-weight:700;margin-top:2px;">কমিশন: +${r.commissionSar || '0.00'} SAR</div>
+              <div class="tx-time-badge">🕒 ${r.time}</div>
+              <div class="tx-meta">আইডি: ${r.id} • রেট: ${r.rate} ৳</div>
+              <div class="tx-actions">
+                ${isArmed
+                  ? `<div style="display:flex;gap:4px;">
+                       <button type="button" class="btn-confirm-danger" onclick="confirmDeleteHistory('${r.id}', 'agent')">নিশ্চিত ডিলিট করুন</button>
+                       <button type="button" class="slip-btn" onclick="cancelArmedDelete('agent')">বাতিল</button>
+                     </div>`
+                  : `<button type="button" class="del-tx-btn" onclick="armDeleteHistory('${r.id}', 'agent')">🗑 ডিলিট</button>`
+                }
+                <button type="button" class="slip-btn" onclick="openSlipById('${r.id}')">🧾 রিসিট/স্লিপ দেখুন</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+  }
+
+  function updateLiveClocks() {
+    const now = new Date();
+    const daysBn = ['রবিবার', 'সোমবার', 'মঙ্গলবার', 'বুধবার', 'বৃহস্পতিবার', 'শুক্রবার', 'শনিবার'];
+    const monthsBn = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
+
+    const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+    const dateStr = `${daysBn[now.getDay()]}, ${now.getDate()} ${monthsBn[now.getMonth()]}, ${now.getFullYear()}`;
+
+    const cTime = document.getElementById('custClockTime');
+    const cDate = document.getElementById('custClockDate');
+    if (cTime) cTime.innerText = timeStr;
+    if (cDate) cDate.innerText = dateStr;
+
+    const aTime = document.getElementById('agentClockTime');
+    const aDate = document.getElementById('agentClockDate');
+    if (aTime) aTime.innerText = timeStr;
+    if (aDate) aDate.innerText = dateStr;
+  }
+
+  function getFormattedTimestamp() {
+    const now = new Date();
+    const daysBn = ['রবিবার', 'সোমবার', 'মঙ্গলবার', 'বুধবার', 'বৃহস্পতিবার', 'শুক্রবার', 'শনিবার'];
+    const d = String(now.getDate()).padStart(2, '0');
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    const y = now.getFullYear();
+    const hh = String(now.getHours()).padStart(2, '0');
+    const mm = String(now.getMinutes()).padStart(2, '0');
+    const ss = String(now.getSeconds()).padStart(2, '0');
+    return `${daysBn[now.getDay()]}, ${d}/${m}/${y} • সময়: ${hh}:${mm}:${ss}`;
+  }
+
+  function renderQrSvgToElement(targetEl, seedStr) {
+    if (!targetEl) return;
+    targetEl.innerHTML = '';
+    targetEl.style.background = '#ffffff';
+    targetEl.style.padding = '4px';
+
+    if (typeof QRCode !== 'undefined') {
+      const w = parseInt(targetEl.getAttribute('width'), 10) || targetEl.clientWidth || 120;
+      const qrSize = Math.max(88, w - 8);
+      new QRCode(targetEl, {
+        text: String(seedStr || 'PROBASHI-BD-NEW'),
+        width: qrSize,
+        height: qrSize,
+        colorDark: '#000000',
+        colorLight: '#ffffff',
+        correctLevel: QRCode.CorrectLevel.M
+      });
+    }
+  }
+
+  function buildQrMatrix(seedStr) {
+    renderQrSvgToElement(document.getElementById('qrSvgCode'), seedStr);
+  }
+
+  function validFourPin(pin) {
+    return /^\d{4}$/.test(pin.trim());
+  }
+
+  function countAccountsForPhone(phone) {
+    const cCount = customersStore.filter(c => c.phone === phone).length;
+    const aCount = agentsStore.filter(a => a.phone === phone).length;
+    return cCount + aCount;
+  }
+
+  function isWithinSixMonths(createdAtMs) {
+    if (!createdAtMs) return true;
+    return (Date.now() - createdAtMs) <= SIX_MONTHS_MS;
+  }
+
+  function triggerGalleryAvatar(role) {
+    activeMenuRole = role || 'customer';
+    document.getElementById('galleryAvatarInput').click();
+  }
+
+  function handleGalleryAvatarChange(ev) {
+    const file = ev.target.files && ev.target.files[0];
+    ev.target.value = '';
+    if (!file || !currentSession) return;
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const maxSide = 160;
+        let w = img.width;
+        let h = img.height;
+        if (w > h) {
+          if (w > maxSide) { h = Math.round((h * maxSide) / w); w = maxSide; }
+        } else {
+          if (h > maxSide) { w = Math.round((w * maxSide) / h); h = maxSide; }
+        }
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+
+        if (currentSession.role === 'customer') {
+          const c = customersStore.find(x => x.phone === currentSession.phone);
+          if (c) c.avatarDataUrl = dataUrl;
+        } else {
+          const a = agentsStore.find(x => x.phone === currentSession.phone);
+          if (a) a.avatarDataUrl = dataUrl;
+        }
+        currentSession.avatarDataUrl = dataUrl;
+        saveData();
+        renderProfileAvatars();
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function renderProfileAvatars() {
+    if (!currentSession) return;
+    const acc = currentSession.role === 'customer'
+      ? customersStore.find(x => x.phone === currentSession.phone)
+      : agentsStore.find(x => x.phone === currentSession.phone);
+    const avatarUrl = (acc && acc.avatarDataUrl) || currentSession.avatarDataUrl || '';
+
+    const targetIds = currentSession.role === 'customer'
+      ? ['custAvatarBtn', 'menuAvatarPreviewBtn']
+      : ['agentAvatarBtn', 'menuAvatarPreviewBtn'];
+
+    targetIds.forEach(btnId => {
+      const btn = document.getElementById(btnId);
+      if (!btn) return;
+      if (avatarUrl) {
+        btn.innerHTML = `<img src="${avatarUrl}" alt="প্রোফাইল ছবি" />`;
+      } else {
+        btn.innerHTML = `<span>📷</span>`;
+      }
+    });
+  }
+
+  function pushInboxMessage(targetRole, targetPhone, shortText, timeStr) {
+    inboxMessages.unshift({
+      id: 'MSG-' + Math.floor(100000 + Math.random() * 900000),
+      targetRole,
+      targetPhone,
+      shortText,
+      time: timeStr,
+      unread: true
+    });
+    if (inboxMessages.length > 300) {
+      inboxMessages = inboxMessages.slice(0, 300);
+    }
+  }
+
+  function updateMessageBadges() {
+    if (!currentSession) return;
+    const count = inboxMessages.filter(
+      m => m.targetRole === currentSession.role && m.targetPhone === currentSession.phone && m.unread
+    ).length;
+
+    const cBadge = document.getElementById('custMsgBadge');
+    const aBadge = document.getElementById('agentMsgBadge');
+    if (cBadge) cBadge.innerText = String(count);
+    if (aBadge) aBadge.innerText = String(count);
+  }
+
+  function openInboxModal(role) {
+    if (!currentSession) return;
+    inboxMessages.forEach(m => {
+      if (m.targetRole === role && m.targetPhone === currentSession.phone) {
+        m.unread = false;
+      }
+    });
+    saveData();
+    updateMessageBadges();
+
+    const list = inboxMessages.filter(m => m.targetRole === role && m.targetPhone === currentSession.phone);
+    const box = document.getElementById('msgInboxList');
+    if (!list.length) {
+      box.innerHTML = '<p style="font-size:12.5px;color:var(--muted);margin-bottom:12px;">কোনো মেসেজ নেই।</p>';
+    } else {
+      box.innerHTML = list.map(m => `
+        <div class="msg-compact-card">
+          <div class="msg-compact-text">${m.shortText}</div>
+          <div class="msg-compact-time">${m.time}</div>
+        </div>
+      `).join('');
+    }
+    document.getElementById('msgOverlay').style.display = 'flex';
+  }
+
+  function closeInboxModal() {
+    document.getElementById('msgOverlay').style.display = 'none';
+  }
+
+  function submitCustomerComplaint() {
+    if (!currentSession || currentSession.role !== 'customer') return;
+    const txtEl = document.getElementById('customerComplaintText');
+    const stEl = document.getElementById('customerComplaintStatus');
+    const text = txtEl.value.trim();
+
+    if (!text) {
+      stEl.className = 'err-text';
+      stEl.innerText = 'অভিযোগের বিবরণ লিখুন।';
+      return;
+    }
+
+    const stamp = getFormattedTimestamp();
+    customerComplaints.unshift({
+      id: 'CMP-' + Math.floor(100000 + Math.random() * 900000),
+      customerPhone: currentSession.phone,
+      customerName: currentSession.name,
+      text,
+      reply: '',
+      time: stamp
+    });
+    if (customerComplaints.length > 200) {
+      customerComplaints = customerComplaints.slice(0, 200);
+    }
+
+    txtEl.value = '';
+    stEl.className = 'ok-text';
+    stEl.innerText = 'অভিযোগটি প্রবাসী পে অফিসিয়ালিতে জমা হয়েছে।';
+    saveData();
+    renderCustomerComplaintsInMenu();
+    renderAdminComplaints();
+  }
+
+  function renderCustomerComplaintsInMenu() {
+    if (!currentSession || currentSession.role !== 'customer') return;
+    const box = document.getElementById('customerComplaintHistory');
+    const list = customerComplaints.filter(c => c.customerPhone === currentSession.phone);
+    if (!list.length) {
+      box.innerHTML = '<p style="font-size:11px;color:var(--muted);">কোনো অভিযোগ জমা দেওয়া হয়নি।</p>';
+      return;
+    }
+    box.innerHTML = list.map(c => `
+      <div class="chat-bubble chat-from-agent">
+        <div style="font-size:10.5px;font-weight:800;color:var(--pink-dark);">${c.time}</div>
+        <div style="margin-top:2px;font-weight:600;">অভিযোগ: ${c.text}</div>
+        <div style="margin-top:4px;font-size:11.5px;color:#059669;font-weight:700;">
+          ${c.reply ? `প্রবাসী পে অফিসিয়ালি উত্তর: ${c.reply}` : 'অপেক্ষমাণ (সমাধান প্রক্রিয়াধীন)'}
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function renderAdminComplaints() {
+    const box = document.getElementById('adminComplaintsList');
+    const sel = document.getElementById('adminComplaintSelect');
+    if (!box || !sel) return;
+
+    const prev = sel.value;
+    sel.innerHTML = '<option value="">অভিযোগ নির্বাচন করুন...</option>' + customerComplaints.map(c =>
+      `<option value="${c.id}">${c.customerName} (${c.customerPhone}) - ${c.id}</option>`
+    ).join('');
+    if (prev && customerComplaints.some(c => c.id === prev)) {
+      sel.value = prev;
+    }
+
+    if (!customerComplaints.length) {
+      box.innerHTML = '<p style="font-size:11.5px;color:var(--muted);">কোনো অভিযোগ নেই।</p>';
+      return;
+    }
+
+    box.innerHTML = customerComplaints.map(c => `
+      <div class="chat-bubble chat-from-agent" onclick="selectComplaintForReply('${c.id}')" style="cursor:pointer;">
+        <div style="font-size:10.5px;font-weight:800;color:#9f1239;">${c.customerName} (${c.customerPhone}) • ${c.time}</div>
+        <div style="margin-top:2px;font-weight:600;">${c.text}</div>
+        <div style="margin-top:3px;font-size:11px;color:#059669;font-weight:700;">
+          ${c.reply ? `উত্তর দেওয়া হয়েছে: ${c.reply}` : 'উত্তর বাকি আছে'}
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function selectComplaintForReply(id) {
+    const sel = document.getElementById('adminComplaintSelect');
+    if (sel) sel.value = id;
+  }
+
+  function sendComplaintReply() {
+    const cmpId = document.getElementById('adminComplaintSelect').value;
+    const replyTxt = document.getElementById('adminComplaintReplyInput').value.trim();
+    const st = document.getElementById('adminComplaintReplyStatus');
+
+    if (!cmpId) {
+      st.className = 'err-text';
+      st.innerText = 'আগে একটি অভিযোগ নির্বাচন করুন।';
+      return;
+    }
+    if (!replyTxt) {
+      st.className = 'err-text';
+      st.innerText = 'উত্তর বা সমাধান লিখুন।';
+      return;
+    }
+
+    const cmp = customerComplaints.find(c => c.id === cmpId);
+    if (!cmp) return;
+    cmp.reply = replyTxt;
+
+    const stamp = getFormattedTimestamp();
+    pushInboxMessage('customer', cmp.customerPhone, `অভিযোগের সমাধান: ${replyTxt}`, stamp);
+
+    document.getElementById('adminComplaintReplyInput').value = '';
+    st.className = 'ok-text';
+    st.innerText = 'অভিযোগের উত্তর পাঠানো হয়েছে।';
+    saveData();
+    renderAdminComplaints();
+    renderCustomerComplaintsInMenu();
+    updateMessageBadges();
+  }
+
+  function populateAdminUserResetDropdown() {
+    const sel = document.getElementById('adminResetTargetUser');
+    if (!sel) return;
+    const prev = sel.value;
+    let opts = '<option value="">গ্রাহক বা এজেন্ট নির্বাচন করুন...</option>';
+    customersStore.forEach(c => {
+      opts += `<option value="customer:${c.phone}">গ্রাহক: ${c.name} (${c.phone})</option>`;
+    });
+    agentsStore.forEach(a => {
+      opts += `<option value="agent:${a.phone}">এজেন্ট: ${a.name} (${a.phone})</option>`;
+    });
+    sel.innerHTML = opts;
+    if (prev) sel.value = prev;
+    syncResetUserPinPreview();
+  }
+
+  function syncResetUserPinPreview() {
+    const val = document.getElementById('adminResetTargetUser')?.value || '';
+    const pinInp = document.getElementById('adminResetNewPin');
+    if (!val || !pinInp) return;
+    const [role, phone] = val.split(':');
+    const acc = role === 'customer'
+      ? customersStore.find(c => c.phone === phone)
+      : agentsStore.find(a => a.phone === phone);
+    if (acc && acc.pin) {
+      pinInp.value = acc.pin;
+    }
+  }
+
+  function applyAdminUserPinReset() {
+    const val = document.getElementById('adminResetTargetUser').value;
+    const newPin = document.getElementById('adminResetNewPin').value.trim();
+    const st = document.getElementById('adminUserPinResetStatus');
+
+    if (!val) {
+      st.className = 'err-text';
+      st.innerText = 'আগে গ্রাহক বা এজেন্ট নির্বাচন করুন।';
+      return;
+    }
+    if (!validFourPin(newPin)) {
+      st.className = 'err-text';
+      st.innerText = 'নতুন পিন অবশ্যই ৪ সংখ্যার হতে হবে।';
+      return;
+    }
+
+    const [role, phone] = val.split(':');
+    const acc = role === 'customer'
+      ? customersStore.find(c => c.phone === phone)
+      : agentsStore.find(a => a.phone === phone);
+
+    if (!acc) {
+      st.className = 'err-text';
+      st.innerText = 'অ্যাকাউন্ট পাওয়া যায়নি।';
+      return;
+    }
+
+    acc.pin = newPin;
+    const stamp = getFormattedTimestamp();
+    pushInboxMessage(role, phone, `প্রবাসী পে অফিসিয়ালি থেকে আপনার নতুন ৪-ডিজিট পিন (${newPin}) সেট করা হয়েছে।`, stamp);
+
+    forgotPinRequests.forEach(r => {
+      if (r.phone === phone && r.status === 'pending') {
+        r.status = 'approved';
+      }
+    });
+
+    st.className = 'ok-text';
+    st.innerText = `${acc.name} (${phone})-এর নতুন পিন (${newPin}) সেট হয়েছে।`;
+    saveData();
+    renderAdminForgotPinRequests();
+    updateMessageBadges();
+  }
+
+  function renderAdminForgotPinRequests() {
+    const box = document.getElementById('adminForgotPinRequestsList');
+    if (!box) return;
+    if (!forgotPinRequests.length) {
+      box.innerHTML = '<p style="font-size:11.5px;color:var(--muted);">পিন রিসেটের কোনো ডকুমেন্টস আবেদন নেই।</p>';
+      return;
+    }
+    box.innerHTML = forgotPinRequests.map(r => `
+      <div class="chat-bubble chat-from-admin">
+        <div style="font-size:10.5px;font-weight:800;color:#78350f;">
+          ${r.name} • ${r.phone} • ${r.time} [${r.status === 'approved' ? 'রিসেট সম্পন্ন' : 'যাচাই বাকি'}]
+        </div>
+        <div style="margin-top:2px;font-size:11.5px;font-weight:700;">
+          ডকুমেন্টস: ${r.docId} • প্রস্তাবিত পিন: ${r.desiredPin}
+        </div>
+        ${r.status !== 'approved' ? `
+          <button type="button" class="slip-btn" style="margin-top:5px;" onclick="prefillResetFromRequest('${r.phone}', '${r.desiredPin}')">
+            ✓ এই পিন রিসেট ঘরে বসান
+          </button>
+        ` : ''}
+      </div>
+    `).join('');
+  }
+
+  function prefillResetFromRequest(phone, pin) {
+    const sel = document.getElementById('adminResetTargetUser');
+    if (customersStore.some(c => c.phone === phone)) {
+      sel.value = `customer:${phone}`;
+    } else if (agentsStore.some(a => a.phone === phone)) {
+      sel.value = `agent:${phone}`;
+    }
+    document.getElementById('adminResetNewPin').value = pin;
+    document.getElementById('body_accPinReset')?.classList.remove('hidden');
+    document.getElementById('adminUserPinResetStatus').className = 'ok-text';
+    document.getElementById('adminUserPinResetStatus').innerText = 'ডকুমেন্টস যাচাই করে নিচের বাটনে চাপুন।';
+  }
+
+  function sendAgentB2BRequestToAdmin() {
+    if (!currentSession || currentSession.role !== 'agent') return;
+    const note = document.getElementById('agentB2BReqNote').value.trim();
+    const fb = document.getElementById('agentB2BReqFeedback');
+    const msgBody = note || 'প্রবাসী পে বি টু বি-তে টাকা উত্তোলন / বি টু বি করা লাগবে।';
+    const stamp = getFormattedTimestamp();
+
+    agentAdminThreads.unshift({
+      id: 'CHAT-' + Math.floor(100000 + Math.random() * 900000),
+      agentPhone: currentSession.phone,
+      agentName: currentSession.name,
+      sender: 'agent',
+      kind: 'b2b_request',
+      text: `[বি টু বি রিকোয়েস্ট] ${msgBody}`,
+      time: stamp
+    });
+    if (agentAdminThreads.length > 250) {
+      agentAdminThreads = agentAdminThreads.slice(0, 250);
+    }
+
+    document.getElementById('agentB2BReqNote').value = '';
+    fb.className = 'ok-text';
+    fb.innerText = 'রিকোয়েস্ট মেসেজ প্রবাসী পে অফিসিয়ালিতে পাঠানো হয়েছে। নম্বর দিলে নিচে বসে যাবে।';
+    saveData();
+    renderAdminAgentChats();
+    renderAgentDirectChatList();
+  }
+
+  function sendAgentDirectChat() {
+    if (!currentSession || currentSession.role !== 'agent') return;
+    const inp = document.getElementById('agentDirectChatInput');
+    const err = document.getElementById('agentDirectChatErr');
+    const txt = inp.value.trim();
+    if (!txt) {
+      err.className = 'err-text';
+      err.innerText = 'মেসেজ লিখুন।';
+      return;
+    }
+    err.innerText = '';
+    const stamp = getFormattedTimestamp();
+
+    agentAdminThreads.unshift({
+      id: 'CHAT-' + Math.floor(100000 + Math.random() * 900000),
+      agentPhone: currentSession.phone,
+      agentName: currentSession.name,
+      sender: 'agent',
+      kind: 'chat',
+      text: txt,
+      time: stamp
+    });
+    inp.value = '';
+    saveData();
+    renderAgentDirectChatList();
+    renderAdminAgentChats();
+  }
+
+  function renderAgentDirectChatList() {
+    if (!currentSession || currentSession.role !== 'agent') return;
+    const box = document.getElementById('agentDirectChatList');
+    if (!box) return;
+    const list = agentAdminThreads.filter(t => t.agentPhone === currentSession.phone);
+    if (!list.length) {
+      box.innerHTML = '<p style="font-size:11.5px;color:var(--muted);">প্রবাসী পে অফিসিয়ালির সাথে কোনো মেসেজ নেই।</p>';
+      return;
+    }
+    box.innerHTML = list.map(m => `
+      <div class="chat-bubble ${m.sender === 'admin' ? 'chat-from-admin' : 'chat-from-agent'}">
+        <div style="font-size:10.5px;font-weight:800;color:${m.sender === 'admin' ? '#78350f' : 'var(--pink-dark)'};">
+          ${m.sender === 'admin' ? 'প্রবাসী পে অফিসিয়ালি' : 'আপনি (এজেন্ট)'} • ${m.time}
+        </div>
+        <div style="margin-top:2px;font-weight:600;">${m.text}</div>
+      </div>
+    `).join('');
+  }
+
+  function saveAdminOfficialB2BPhone() {
+    const val = document.getElementById('adminOfficialB2BPhone').value.trim();
+    const msg = document.getElementById('adminB2BNumberMsg');
+    if (!validateBdPhoneStrict(val)) {
+      msg.className = 'err-text';
+      msg.innerText = 'সঠিক নাম্বার দিন (সঠিক ১১ ডিজিটের বাংলাদেশি নম্বর দিন)।';
+      return;
+    }
+    officialB2BPhone = val;
+    saveData();
+    msg.className = 'ok-text';
+    msg.innerText = `অফিসিয়াল বি টু বি নম্বর (${officialB2BPhone}) সেভ হয়েছে।`;
+    syncAgentB2BField();
+  }
+
+  function sendAdminReplyToAgent() {
+    const targetAgPhone = document.getElementById('adminReplyAgentSelect').value;
+    const replyTxt = document.getElementById('adminReplyTextInput').value.trim();
+    const st = document.getElementById('adminReplyStatus');
+
+    if (!targetAgPhone) {
+      st.className = 'err-text';
+      st.innerText = 'আগে এজেন্ট নির্বাচন করুন।';
+      return;
+    }
+    if (!replyTxt) {
+      st.className = 'err-text';
+      st.innerText = 'উত্তর বা মেসেজ লিখুন।';
+      return;
+    }
+    const ag = agentsStore.find(a => a.phone === targetAgPhone);
+    const stamp = getFormattedTimestamp();
+
+    agentAdminThreads.unshift({
+      id: 'CHAT-' + Math.floor(100000 + Math.random() * 900000),
+      agentPhone: targetAgPhone,
+      agentName: ag ? ag.name : targetAgPhone,
+      sender: 'admin',
+      kind: 'chat',
+      text: replyTxt,
+      time: stamp
+    });
+    pushInboxMessage('agent', targetAgPhone, `প্রবাসী পে অফিসিয়ালি: ${replyTxt}`, stamp);
+
+    document.getElementById('adminReplyTextInput').value = '';
+    st.className = 'ok-text';
+    st.innerText = 'এজেন্টকে উত্তর পাঠানো হয়েছে।';
+    saveData();
+    renderAdminAgentChats();
+    renderAgentDirectChatList();
+    updateMessageBadges();
+  }
+
+  function approveB2BNumberForSelectedAgent() {
+    const targetAgPhone = document.getElementById('adminReplyAgentSelect').value;
+    const st = document.getElementById('adminReplyStatus');
+
+    if (!targetAgPhone) {
+      st.className = 'err-text';
+      st.innerText = 'আগে এজেন্ট নির্বাচন করুন।';
+      return;
+    }
+    if (!validateBdPhoneStrict(officialB2BPhone)) {
+      st.className = 'err-text';
+      st.innerText = 'উপরের ঘরে সঠিক ১১ ডিজিটের অফিসিয়াল প্রবাসী পে বি টু বি নম্বর সেভ করুন।';
+      return;
+    }
+
+    const ag = agentsStore.find(a => a.phone === targetAgPhone);
+    if (ag) {
+      ag.approvedB2BPhone = officialB2BPhone;
+    }
+    const stamp = getFormattedTimestamp();
+    const noticeMsg = `আপনার বি টু বি অনুমোদিত হয়েছে। প্রবাসী পে বি টু বি নম্বর: ${officialB2BPhone}`;
+
+    agentAdminThreads.unshift({
+      id: 'CHAT-' + Math.floor(100000 + Math.random() * 900000),
+      agentPhone: targetAgPhone,
+      agentName: ag ? ag.name : targetAgPhone,
+      sender: 'admin',
+      kind: 'b2b_approved',
+      text: noticeMsg,
+      time: stamp
+    });
+    pushInboxMessage('agent', targetAgPhone, noticeMsg, stamp);
+
+    st.className = 'ok-text';
+    st.innerText = `এজেন্ট (${targetAgPhone})-কে বি টু বি নম্বর (${officialB2BPhone}) পাঠানো হয়েছে।`;
+    saveData();
+    renderAdminAgentChats();
+    renderAgentDirectChatList();
+    syncAgentB2BField();
+    updateMessageBadges();
+  }
+
+  function renderAdminAgentChats() {
+    const box = document.getElementById('adminAgentChatInbox');
+    const sel = document.getElementById('adminReplyAgentSelect');
+    if (!box || !sel) return;
+
+    const prevSelected = sel.value;
+    sel.innerHTML = '<option value="">এজেন্ট নির্বাচন করুন...</option>' + agentsStore.map(ag =>
+      `<option value="${ag.phone}">${ag.name} (${ag.phone})</option>`
+    ).join('');
+    if (prevSelected && agentsStore.some(a => a.phone === prevSelected)) {
+      sel.value = prevSelected;
+    }
+
+    if (!agentAdminThreads.length) {
+      box.innerHTML = '<p style="font-size:11.5px;color:var(--muted);">এজেন্টদের কোনো মেসেজ বা বি টু বি রিকোয়েস্ট নেই।</p>';
+      return;
+    }
+
+    box.innerHTML = agentAdminThreads.map(m => `
+      <div class="chat-bubble ${m.sender === 'admin' ? 'chat-from-admin' : 'chat-from-agent'}" onclick="selectAgentForAdminReply('${m.agentPhone}')" style="cursor:pointer;">
+        <div style="font-size:10.5px;font-weight:800;color:${m.sender === 'admin' ? '#78350f' : 'var(--pink-dark)'};">
+          ${m.sender === 'admin' ? `প্রবাসী পে অফিসিয়ালি -> ${m.agentName} (${m.agentPhone})` : `এজেন্ট: ${m.agentName} (${m.agentPhone})`} • ${m.time}
+        </div>
+        <div style="margin-top:2px;font-weight:600;">${m.text}</div>
+      </div>
+    `).join('');
+  }
+
+  function selectAgentForAdminReply(phone) {
+    const sel = document.getElementById('adminReplyAgentSelect');
+    if (sel) sel.value = phone;
+  }
+
+  function openSideMenuModal(role) {
+    activeMenuRole = role;
+    if (!currentSession) return;
+
+    const menuSyncMsg = document.getElementById('menuSyncStatusMsg');
+    if (menuSyncMsg) menuSyncMsg.innerText = '';
+
+    const agentChatSection = document.getElementById('menuAgentAdminChatBox');
+    const customerComplaintSection = document.getElementById('menuCustomerComplaintBox');
+
+    if (role === 'agent') {
+      agentChatSection.classList.remove('hidden');
+      customerComplaintSection.classList.add('hidden');
+      document.getElementById('agentDirectChatErr').innerText = '';
+      renderAgentDirectChatList();
+    } else {
+      agentChatSection.classList.add('hidden');
+      customerComplaintSection.classList.remove('hidden');
+      document.getElementById('customerComplaintStatus').innerText = '';
+      renderCustomerComplaintsInMenu();
+    }
+
+    document.getElementById('profileSettingsMsg').innerText = '';
+    document.getElementById('statementDeleteMsg').innerText = '';
+    document.getElementById('setProfileName').value = currentSession.name || '';
+    document.getElementById('setProfilePhone').value = currentSession.phone || '';
+
+    const pinInp = document.getElementById('setProfilePin');
+    pinInp.type = 'password';
+    pinInp.value = '';
+    const eyeBtn = document.getElementById('btnEyeProfilePin');
+    if (eyeBtn) eyeBtn.innerText = '👁';
+
+    renderProfileAvatars();
+
+    const qrPayload = `PP:${role.toUpperCase()}:${currentSession.phone}`;
+    document.getElementById('userQrCodeText').innerText = `QR: ${qrPayload}`;
+    renderQrSvgToElement(document.getElementById('userPaymentQrSvg'), qrPayload);
+    document.getElementById('qrScanFeedback').innerText = '';
+    document.getElementById('manualQrScanInput').value = '';
+    document.getElementById('statementRangeSelect').value = '3m';
+    renderThreeMonthStatement();
+    document.getElementById('sideMenuOverlay').style.display = 'flex';
+  }
+
+  function closeSideMenuModal() {
+    stopCameraScanner();
+    document.getElementById('sideMenuOverlay').style.display = 'none';
+  }
+
+  function logoutFromMenu() {
+    closeSideMenuModal();
+    signOutAccount();
+  }
+
+  function saveProfileSettings() {
+    if (!currentSession) return;
+    const newName = document.getElementById('setProfileName').value.trim();
+    const newPhone = document.getElementById('setProfilePhone').value.trim();
+    const newPin = document.getElementById('setProfilePin').value.trim();
+    const msgEl = document.getElementById('profileSettingsMsg');
+
+    if (!newName) {
+      msgEl.className = 'err-text';
+      msgEl.innerText = 'নাম খালি রাখা যাবে না।';
+      return;
+    }
+    if (!validateBdPhoneStrict(newPhone)) {
+      msgEl.className = 'err-text';
+      msgEl.innerText = 'সঠিক নাম্বার দিন (সঠিক ১১ ডিজিটের বাংলাদেশি নম্বর দিন)।';
+      return;
+    }
+    if (newPin && !validFourPin(newPin)) {
+      msgEl.className = 'err-text';
+      msgEl.innerText = 'নতুন পিন অবশ্যই ৪ সংখ্যার হতে হবে।';
+      return;
+    }
+
+    const oldPhone = currentSession.phone;
+    if (newPhone !== oldPhone && countAccountsForPhone(newPhone) >= 2) {
+      msgEl.className = 'err-text';
+      msgEl.innerText = 'এই নতুন নম্বর দিয়ে ইতিমধ্যে ২টি অ্যাকাউন্ট রয়েছে।';
+      return;
+    }
+
+    if (currentSession.role === 'customer') {
+      const c = customersStore.find(x => x.phone === oldPhone);
+      if (c) {
+        c.name = newName;
+        c.phone = newPhone;
+        if (newPin) c.pin = newPin;
+      }
+    } else {
+      const a = agentsStore.find(x => x.phone === oldPhone);
+      if (a) {
+        a.name = newName;
+        a.phone = newPhone;
+        if (newPin) a.pin = newPin;
+      }
+    }
+
+    if (newPhone !== oldPhone) {
+      txRecords.forEach(r => {
+        if (r.ownerRole === currentSession.role && r.ownerPhone === oldPhone) {
+          r.ownerPhone = newPhone;
+        }
+      });
+      inboxMessages.forEach(m => {
+        if (m.targetRole === currentSession.role && m.targetPhone === oldPhone) {
+          m.targetPhone = newPhone;
+        }
+      });
+      agentAdminThreads.forEach(t => {
+        if (t.agentPhone === oldPhone) {
+          t.agentPhone = newPhone;
+          t.agentName = newName;
+        }
+      });
+      customerComplaints.forEach(cmp => {
+        if (cmp.customerPhone === oldPhone) {
+          cmp.customerPhone = newPhone;
+          cmp.customerName = newName;
+        }
+      });
+    }
+
+    savedLoginPhones[currentSession.role] = newPhone;
+    currentSession.name = newName;
+    currentSession.phone = newPhone;
+    document.getElementById('setProfilePin').value = '';
+    saveData();
+    refreshScreen();
+    renderProfileAvatars();
+    renderThreeMonthStatement();
+
+    msgEl.className = 'ok-text';
+    msgEl.innerText = newPin ? 'প্রোফাইল ও নতুন পিন সেভ হয়েছে।' : 'প্রোফাইল সেটিংস আপডেট হয়েছে।';
+  }
+
+  function fillTargetFromOwnQr() {
+    if (!currentSession) return;
+    const fb = document.getElementById('qrScanFeedback');
+    fb.className = 'ok-text';
+    fb.innerText = `আপনার নম্বর: ${currentSession.phone}`;
+  }
+
+  function extractPhoneFromQrString(raw) {
+    const clean = (raw || '').trim();
+    const match = clean.match(/01[3-9]\d{8}/);
+    return match ? match[0] : '';
+  }
+
+  function applyScannedQrCode() {
+    const raw = document.getElementById('manualQrScanInput').value.trim();
+    const extracted = extractPhoneFromQrString(raw);
+    const fb = document.getElementById('qrScanFeedback');
+
+    if (!extracted) {
+      fb.className = 'err-text';
+      fb.innerText = 'সঠিক নাম্বার দিন (সঠিক QR কোড বা ১১ ডিজিটের বাংলাদেশি নম্বর দিন)।';
+      return;
+    }
+
+    if (activeMenuRole === 'customer') {
+      document.getElementById('custTargetPhone').value = extracted;
+    } else {
+      document.getElementById('agentTargetPhone').value = extracted;
+    }
+
+    fb.className = 'ok-text';
+    fb.innerText = `স্ক্যান সফল: ${extracted} নম্বরটি বসিয়ে দেওয়া হয়েছে।`;
+    setTimeout(() => closeSideMenuModal(), 450);
+  }
+
+  async function toggleCameraScanner() {
+    const video = document.getElementById('qrCamVideo');
+    const btn = document.getElementById('btnToggleCamScan');
+    const fb = document.getElementById('qrScanFeedback');
+
+    if (camStream) {
+      stopCameraScanner();
+      btn.innerText = '📷 ক্যামেরা স্ক্যানার চালু';
+      return;
+    }
+
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      fb.className = 'err-text';
+      fb.innerText = 'এই ডিভাইসে ক্যামেরা সাপোর্ট পাওয়া যায়নি; নিচে কোড/নম্বর লিখুন।';
+      return;
+    }
+
+    try {
+      camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+      video.srcObject = camStream;
+      video.style.display = 'block';
+      btn.innerText = '⏹ ক্যামেরা বন্ধ করুন';
+
+      if ('BarcodeDetector' in window) {
+        const detector = new BarcodeDetector({ formats: ['qr_code'] });
+        camScanTimer = setInterval(async () => {
+          if (!camStream || video.readyState < 2) return;
+          try {
+            const barcodes = await detector.detect(video);
+            if (barcodes && barcodes.length > 0) {
+              const val = barcodes[0].rawValue || '';
+              const ph = extractPhoneFromQrString(val);
+              if (ph) {
+                document.getElementById('manualQrScanInput').value = val;
+                stopCameraScanner();
+                btn.innerText = '📷 ক্যামেরা স্ক্যানার চালু';
+                applyScannedQrCode();
+              }
+            }
+          } catch (_) {}
+        }, 450);
+      } else {
+        fb.className = 'ok-text';
+        fb.innerText = 'ক্যামেরা চালু হয়েছে। QR ফ্রেম দেখুন অথবা নিচে কোড দিন।';
+      }
+    } catch (err) {
+      fb.className = 'err-text';
+      fb.innerText = 'ক্যামেরা অনুমতি পাওয়া যায়নি; নিচে QR কোড বা নম্বর লিখুন।';
+    }
+  }
+
+  function stopCameraScanner() {
+    if (camScanTimer) {
+      clearInterval(camScanTimer);
+      camScanTimer = null;
+    }
+    if (camStream) {
+      camStream.getTracks().forEach(t => t.stop());
+      camStream = null;
+    }
+    const video = document.getElementById('qrCamVideo');
+    if (video) {
+      video.style.display = 'none';
+      video.srcObject = null;
+    }
+  }
+
+  function deleteStatementRecord(recId) {
+    const idx = txRecords.findIndex(r => r.id === recId && (!currentSession || r.ownerPhone === currentSession.phone));
+    if (idx === -1) return;
+
+    const item = txRecords[idx];
+    const msgEl = document.getElementById('statementDeleteMsg');
+    const ageMs = Date.now() - (item.ts || Date.now());
+
+    if (ageMs < THREE_MONTHS_MS) {
+      if (msgEl) {
+        msgEl.className = 'err-text';
+        msgEl.innerText = 'মেনু স্টেটমেন্ট ৩ মাসের আগে ডিলিট করা যাবে না! (৯০ দিন পূর্ণ হলে ডিলিট করা যাবে)';
+      }
+      return;
+    }
+
+    txRecords.splice(idx, 1);
+    if (msgEl) {
+      msgEl.className = 'ok-text';
+      msgEl.innerText = `স্টেটমেন্ট আইডি ${recId} ডিলিট করা হয়েছে।`;
+    }
+    saveData();
+    renderThreeMonthStatement();
+    drawSeparateHistories();
+  }
+
+  function renderThreeMonthStatement() {
+    if (!currentSession) return;
+    const box = document.getElementById('statementListBox');
+    const rangeSel = document.getElementById('statementRangeSelect')?.value || '3m';
+    const nowMs = Date.now();
+    const minCutoff = rangeSel === '3m' ? nowMs - THREE_MONTHS_MS : (rangeSel === '6m' ? nowMs - SIX_MONTHS_MS : 0);
+
+    const items = txRecords.filter(r =>
+      r.ownerRole === currentSession.role &&
+      r.ownerPhone === currentSession.phone &&
+      ((r.ts || nowMs) >= minCutoff)
+    );
+
+    if (!items.length) {
+      box.innerHTML = '<p style="font-size:12px;color:var(--muted);">নির্বাচিত সময়ে কোনো লেনদেন স্টেটমেন্ট নেই।</p>';
+      return;
+    }
+
+    box.innerHTML = items.map(r => `
+      <div class="msg-compact-card" style="background:#ffffff;border:1px solid #e2e8f0;border-left:3px solid ${r.direction === 'IN' ? '#059669' : 'var(--pink)'};">
+        <div>
+          <div style="font-size:12px;font-weight:800;color:var(--text);">${r.typeLabel} • ${r.sar} ${r.curCode || 'SAR'} (${r.bdt}৳)</div>
+          <div style="font-size:10.5px;color:var(--muted);">ID: ${r.id} • বোনাস: +${r.bonusBdt || '0.00'}৳ • কমিশন: +${r.commissionSar || '0.00'}</div>
+          <div style="font-size:10px;color:var(--gold-dark);">${r.time}</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:4px;">
+          <button type="button" class="slip-btn" onclick="closeSideMenuModal();openSlipById('${r.id}')">স্লিপ</button>
+          <button type="button" class="del-tx-btn" onclick="deleteStatementRecord('${r.id}')">ডিলিট</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function syncDocPlaceholder() {
+    const reg = document.getElementById('inpRegion').value;
+    if (reg === 'sa') {
+      document.getElementById('lblDocId').innerText = 'আকামা (১০ ডিজিট) অথবা পাসপোর্ট নম্বর:';
+      document.getElementById('inpDocId').placeholder = 'আকামা (১০ ডিজিট) বা পাসপোর্ট নম্বর লিখুন';
+    } else {
+      document.getElementById('lblDocId').innerText = 'এনআইডি / জন্ম নিবন্ধন / পাসপোর্ট নম্বর:';
+      document.getElementById('inpDocId').placeholder = 'NID (১০/১৩/১৭) / জন্ম নিবন্ধন (১৭) / পাসপোর্ট লিখুন';
+    }
+  }
+
+  function setNoticeBoardText() {
+    const val = document.getElementById('adminNoticeInput').value.trim();
+    noticeText = val || 'প্রবাসী পে নোটিশ বোর্ড';
+    document.getElementById('liveNoticeText').innerText = noticeText;
+    saveData();
+  }
+
+  function setCustomerPerThousandBonus() {
+    const val = parseFloat(document.getElementById('adminPerThousandBonus').value);
+    customerBonusPerThousandBdt = (!isNaN(val) && val >= 0) ? val : 0;
+    saveData();
+    updateCustomerPromoDisplay();
+    recalcAll();
+  }
+
+  function setAgentCommissionRate() {
+    const val = parseFloat(document.getElementById('adminCommissionInput').value);
+    agentCommissionPct = (!isNaN(val) && val >= 0) ? val : 0;
+    saveData();
+    recalcAll();
+    updateAgentCommissionDisplay();
+  }
+
+  function createCustomerAccount() {
+    const region = document.getElementById('inpRegion').value;
+    const name = document.getElementById('inpName').value.trim();
+    const phone = document.getElementById('inpBdPhone').value.trim();
+    const docId = document.getElementById('inpDocId').value.trim();
+    const pin = document.getElementById('inpUserPin').value.trim();
+    const errEl = document.getElementById('signupErr');
+
+    if (!name) {
+      errEl.className = 'err-text';
+      errEl.innerText = 'গ্রাহকের নাম লিখুন।';
+      return;
+    }
+    if (!validateBdPhoneStrict(phone)) {
+      errEl.className = 'err-text';
+      errEl.innerText = 'সঠিক নাম্বার দিন (সঠিক ১১ ডিজিটের বাংলাদেশি নম্বর দিন)।';
+      return;
+    }
+    if (!validateDocumentStrict(docId, region)) {
+      errEl.className = 'err-text';
+      errEl.innerText = 'সঠিক নাম্বার দিন (এনআইডি / জন্ম নিবন্ধন / আকামা / পাসপোর্ট নম্বর সঠিক নয়)।';
+      return;
+    }
+    if (!validFourPin(pin)) {
+      errEl.className = 'err-text';
+      errEl.innerText = 'অ্যাকাউন্টের জন্য ঠিক ৪ সংখ্যার পিন নম্বর দিন।';
+      return;
+    }
+
+    const existingCust = customersStore.find(c => c.phone === phone);
+
+    if (existingCust) {
+      existingCust.name = name;
+      existingCust.region = region;
+      existingCust.docId = docId;
+      existingCust.pin = pin;
+      if (typeof existingCust.totalBonusBdt !== 'number') existingCust.totalBonusBdt = 0;
+    } else {
+      if (countAccountsForPhone(phone) >= 2) {
+        errEl.className = 'err-text';
+        errEl.innerText = 'এই নম্বর দিয়ে সর্বোচ্চ ২টি অ্যাকাউন্ট খোলা যাবে।';
+        return;
+      }
+      customersStore.unshift({ phone, name, region, docId, pin, balance: 0, totalBonusBdt: 0, avatarDataUrl: '', createdAt: Date.now() });
+    }
+
+    savedLoginPhones.customer = phone;
+    savedLoginPhones.lastRole = 'customer';
+
+    errEl.innerText = '';
+    currentSession = null;
+    document.getElementById('inpName').value = '';
+    document.getElementById('inpBdPhone').value = '';
+    document.getElementById('inpDocId').value = '';
+    document.getElementById('inpUserPin').value = '';
+
+    saveData();
+    refreshScreen();
+    setAuthTab('login');
+    document.getElementById('loginRole').value = 'customer';
+    document.getElementById('loginPhone').value = phone;
+    document.getElementById('loginPin').value = '';
+    const loginErr = document.getElementById('loginErr');
+    loginErr.className = 'ok-text';
+    loginErr.innerText = 'সাধারণ গ্রাহক অ্যাকাউন্ট তৈরি হয়েছে! আপনার নম্বর উঠে আছে, শুধু ৪ সংখ্যার পিন দিন।';
+  }
+
+  function signOutAccount() {
+    const lastRole = currentSession ? currentSession.role : 'customer';
+    const lastPhone = currentSession ? currentSession.phone : '';
+    if (lastPhone) {
+      savedLoginPhones[lastRole] = lastPhone;
+      savedLoginPhones.lastRole = lastRole;
+    }
+    currentSession = null;
+    shutterOpen = { customer: false, agent: false };
+    saveData();
+    refreshScreen();
+    setAuthTab('login');
+    document.getElementById('loginRole').value = lastRole;
+    syncSavedLoginPhone();
+  }
+
+  function toggleShutter(role) {
+    if (shutterTimers[role]) {
+      clearTimeout(shutterTimers[role]);
+      shutterTimers[role] = null;
+    }
+
+    shutterOpen[role] = !shutterOpen[role];
+    updateShutterLabels();
+
+    if (shutterOpen[role]) {
+      shutterTimers[role] = setTimeout(() => {
+        shutterOpen[role] = false;
+        shutterTimers[role] = null;
+        updateShutterLabels();
+      }, 4000);
+    }
+  }
+
+  function getCustomerTotalWithdrawBonusBdt(phone) {
+    const c = customersStore.find(x => x.phone === phone);
+    if (c && typeof c.totalBonusBdt === 'number') {
+      return c.totalBonusBdt;
+    }
+    return txRecords
+      .filter(r => r.ownerRole === 'customer' && r.ownerPhone === phone && r.kind === 'cust_withdraw')
+      .reduce((acc, r) => acc + (parseFloat(r.bonusBdt) || 0), 0);
+  }
+
+  function updateShutterLabels() {
+    const info = getActiveCountryInfo();
+    const rateNow = typeof countryRates[selectedCustCountry] === 'number'
+      ? countryRates[selectedCustCountry]
+      : info.defaultRate;
+
+    if (currentSession && currentSession.role === 'customer') {
+      const c = customersStore.find(x => x.phone === currentSession.phone) || { balance: 0, totalBonusBdt: 0 };
+      const btn = document.getElementById('custShutterBtn');
+      const txt = document.getElementById('custBalanceText');
+      const besideEl = document.getElementById('custBesideBdtVal');
+      const bdtEl = document.getElementById('custBanglaAmountVal');
+      const bonusEl = document.getElementById('custTotalBonusVal');
+      const banglaEq = (c.balance * rateNow).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const totalBonus = getCustomerTotalWithdrawBonusBdt(currentSession.phone).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+      if (shutterOpen.customer) {
+        txt.innerText = `${c.balance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${info.code}`;
+        btn.firstElementChild.innerText = '🔒';
+        if (besideEl) besideEl.innerText = `${banglaEq} ৳`;
+        if (bdtEl) bdtEl.innerText = `${banglaEq} ৳`;
+        if (bonusEl) bonusEl.innerText = `${totalBonus} ৳`;
+      } else {
+        txt.innerText = 'ব্যালেন্স দেখতে ট্যাপ করুন';
+        btn.firstElementChild.innerText = '🔓';
+        if (besideEl) besideEl.innerText = '**** ৳';
+        if (bdtEl) bdtEl.innerText = '**** ৳';
+        if (bonusEl) bonusEl.innerText = '**** ৳';
+      }
+    }
+
+    if (currentSession && currentSession.role === 'agent') {
+      const ag = agentsStore.find(x => x.phone === currentSession.phone) || { limit: 0 };
+      const btn = document.getElementById('agentShutterBtn');
+      const txt = document.getElementById('agentBalanceText');
+      const besideAgEl = document.getElementById('agentBesideBdtVal');
+      const sarRate = typeof countryRates.SA === 'number' ? countryRates.SA : 32.00;
+      const agBanglaEq = (ag.limit * sarRate).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+      if (shutterOpen.agent) {
+        txt.innerText = `${ag.limit.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} SAR`;
+        btn.firstElementChild.innerText = '🔒';
+        if (besideAgEl) besideAgEl.innerText = `${agBanglaEq} ৳`;
+      } else {
+        txt.innerText = 'ব্যালেন্স দেখতে ট্যাপ করুন';
+        btn.firstElementChild.innerText = '🔓';
+        if (besideAgEl) besideAgEl.innerText = '**** ৳';
+      }
+    }
+  }
+
+  function updateCustomerPromoDisplay() {
+    if (!currentSession || currentSession.role !== 'customer') return;
+    const cust = customersStore.find(x => x.phone === currentSession.phone) || { createdAt: Date.now() };
+    const freeActive = isWithinSixMonths(cust.createdAt);
+    document.getElementById('custFreeStatusText').innerText = freeActive
+      ? '৬ মাস ফ্রি সেন্ডমানি: ০ খরচ'
+      : '৬ মাসের ফ্রি মেয়াদ শেষ';
+    document.getElementById('custBonusRateLabel').innerText =
+      `উত্তোলন বোনাস/১০০০৳: ${customerBonusPerThousandBdt.toFixed(1)}৳`;
+  }
+
+  function updateAgentCommissionDisplay() {
+    if (!currentSession || currentSession.role !== 'agent') return;
+    const ag = agentsStore.find(x => x.phone === currentSession.phone) || { limit: 0, earnedCommission: 0 };
+    const earned = typeof ag.earnedCommission === 'number' ? ag.earnedCommission : 0;
+    document.getElementById('agentRateLabel').innerText = `কমিশন রেট: ${agentCommissionPct.toFixed(1)}%`;
+    document.getElementById('agentEarnedCommissionText').innerText = `মোট কমিশন: ${earned.toFixed(2)} SAR`;
+  }
+
+  function setCustActionMode(mode) {
+    custActionMode = mode;
+    document.getElementById('custActionMsg').innerText = '';
+    const lbl = document.getElementById('lblCustTargetPhone');
+    const inp = document.getElementById('custTargetPhone');
+    const subBtn = document.getElementById('custSubmitBtn');
+    if (mode === 'send') {
+      lbl.innerText = 'প্রাপক সাধারণ গ্রাহকের বাংলাদেশি নম্বর:';
+      inp.placeholder = '018XXXXXXXX (শুধু সাধারণ গ্রাহক নম্বর)';
+      subBtn.innerText = 'টাকা পাঠান';
+    } else {
+      lbl.innerText = 'এজেন্টের বাংলাদেশি নম্বর (শুধু এজেন্ট থেকে উত্তোলন):';
+      inp.placeholder = '017XXXXXXXX (শুধু এজেন্ট নম্বর)';
+      subBtn.innerText = 'এজেন্ট থেকে টাকা উত্তোলন';
+    }
+    recalcAll();
+  }
+
+  function syncAgentB2BField() {
+    if (!currentSession || currentSession.role !== 'agent') return;
+    const ag = agentsStore.find(a => a.phone === currentSession.phone);
+    const assignedNum = (ag && ag.approvedB2BPhone) ? ag.approvedB2BPhone : officialB2BPhone;
+    const noticeEl = document.getElementById('agentAssignedB2BNotice');
+    const targetInp = document.getElementById('agentTargetPhone');
+
+    if (agentActionMode === 'b2b') {
+      if (assignedNum) {
+        noticeEl.innerHTML = `প্রবাসী পে বি টু বি নম্বর: <strong>${assignedNum}</strong> (নিচের ঘরে বসিয়ে দেওয়া হয়েছে)`;
+        targetInp.value = assignedNum;
+      } else {
+        noticeEl.innerText = 'প্রথমে নিচের বাটন থেকে প্রবাসী পে বি টু বি-তে রিকোয়েস্ট মেসেজ পাঠান; প্রবাসী পে অফিসিয়ালি নম্বর সেট করলে এখানে দেখাবে।';
+      }
+    }
+  }
+
+  function setAgentActionMode(mode) {
+    agentActionMode = mode;
+    document.getElementById('agentActionMsg').innerText = '';
+    const lbl = document.getElementById('lblAgentTargetPhone');
+    const subBtn = document.getElementById('agentSubmitBtn');
+    const reqBox = document.getElementById('agentB2BRequestSection');
+
+    if (mode === 'send') {
+      reqBox.classList.add('hidden');
+      lbl.innerText = 'গ্রাহকের বাংলাদেশি নম্বর:';
+      subBtn.innerText = 'টাকা পাঠান (এজেন্ট)';
+    } else {
+      reqBox.classList.remove('hidden');
+      document.getElementById('agentB2BReqFeedback').innerText = '';
+      lbl.innerText = '২য় ধাপ: প্রবাসী পে বি টু বি নম্বর:';
+      subBtn.innerText = 'বি টু বি টাকা পাঠান (B2B)';
+      syncAgentB2BField();
+    }
+  }
+
+  function pickCustAmount(v) {
+    document.getElementById('custAmountSar').value = v;
+    recalcAll();
+  }
+
+  function pickAgentSar(v) {
+    document.getElementById('agentAmountSar').value = v;
+    recalcAll();
+  }
+
+  function setTodayRate() {
+    const val = parseFloat(document.getElementById('adminRateSet').value);
+    const cleanRate = (!isNaN(val) && val >= 0) ? val : 0;
+    countryRates[selectedCustCountry] = cleanRate;
+    todayRate = cleanRate;
+    saveData();
+    updateShutterLabels();
+    recalcAll();
+  }
+
+  function recalcAll() {
+    const info = getActiveCountryInfo();
+    const rateNow = typeof countryRates[selectedCustCountry] === 'number'
+      ? countryRates[selectedCustCountry]
+      : info.defaultRate;
+    todayRate = rateNow;
+
+    const thousand = (1000 * rateNow).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    document.getElementById('hdrRate').innerText = `১ ${info.code} = ${rateNow.toFixed(2)} ৳`;
+    document.getElementById('hdrThousandLabel').innerText = `১,০০০ ${info.code} দিলে`;
+    document.getElementById('hdrThousand').innerText = `${thousand} টাকা`;
+
+    document.querySelectorAll('.cur-code-span').forEach(sp => {
+      sp.innerText = info.code;
+    });
+
+    const lblAmt = document.getElementById('lblCustAmountInput');
+    if (lblAmt) lblAmt.innerText = `পরিমাণ (${info.code} • ${info.nameBn}):`;
+
+    const cAmt = parseFloat(document.getElementById('custAmountSar')?.value) || 0;
+    const cBdtVal = cAmt * rateNow;
+    const cBdtStr = cBdtVal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const withdrawBonusVal = (cBdtVal / 1000) * customerBonusPerThousandBdt;
+
+    if (document.getElementById('custConvertedBdt')) {
+      document.getElementById('custConvertedBdt').innerText = `${cBdtStr} টাকা`;
+    }
+    if (document.getElementById('custCalcBonusInfo')) {
+      if (custActionMode === 'send') {
+        document.getElementById('custCalcBonusInfo').innerText =
+          `${info.nameBn} (${info.code}) রেট: ${rateNow.toFixed(2)}৳ • খরচ: ০.০০ টাকা`;
+      } else {
+        document.getElementById('custCalcBonusInfo').innerText =
+          `এজেন্ট উত্তোলন বোনাস: +${withdrawBonusVal.toFixed(2)} টাকা • খরচ: ০.০০ টাকা`;
+      }
+    }
+
+    const aSar = parseFloat(document.getElementById('agentAmountSar')?.value) || 0;
+    const sarRate = typeof countryRates.SA === 'number' ? countryRates.SA : 32.00;
+    const aBdt = (aSar * sarRate).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const commPreview = (aSar * (agentCommissionPct / 100)).toFixed(2);
+    if (document.getElementById('agentConvertedBdt')) {
+      document.getElementById('agentConvertedBdt').innerText = `${aBdt} টাকা`;
+    }
+    if (document.getElementById('agentPreviewCommission')) {
+      document.getElementById('agentPreviewCommission').innerText = `সম্ভাব্য কমিশন (${agentCommissionPct.toFixed(1)}%): ${commPreview} SAR`;
+    }
+  }
+
+  function makeTxId() {
+    return 'PP-' + Math.floor(100000 + Math.random() * 900000);
+  }
+
+  function openConfirmPinModal(payload, summaryLabel) {
+    pendingTxPayload = payload;
+    document.getElementById('confirmSummaryText').innerText = summaryLabel;
+    document.getElementById('confirmPinErr').innerText = '';
+    const inp = document.getElementById('confirmUserPinInput');
+    inp.type = 'password';
+    inp.value = '';
+    document.getElementById('confirmPinOverlay').style.display = 'flex';
+  }
+
+  function closeConfirmPinModal() {
+    pendingTxPayload = null;
+    document.getElementById('confirmPinOverlay').style.display = 'none';
+  }
+
+  function prepareCustomerTx() {
+    if (!currentSession || currentSession.role !== 'customer') return;
+    const cust = customersStore.find(x => x.phone === currentSession.phone) || { phone: currentSession.phone, name: currentSession.name, balance: 0, pin: '1234' };
+    const targetPhone = document.getElementById('custTargetPhone').value.trim();
+    const sar = parseFloat(document.getElementById('custAmountSar').value);
+    const msgEl = document.getElementById('custActionMsg');
+    const info = getActiveCountryInfo();
+
+    if (!validateBdPhoneStrict(targetPhone)) {
+      msgEl.className = 'err-text';
+      msgEl.innerText = 'সঠিক নাম্বার দিন (সঠিক ১১ ডিজিটের বাংলাদেশি নম্বর দিন)।';
+      return;
+    }
+    if (isNaN(sar) || sar <= 0) {
+      msgEl.className = 'err-text';
+      msgEl.innerText = 'সঠিক পরিমাণ লিখুন।';
+      return;
+    }
+    if (cust.balance <= 0 || sar > cust.balance) {
+      msgEl.className = 'err-text';
+      msgEl.innerText = `আপনার ব্যালেন্স ০.০০ ${info.code} বা পর্যাপ্ত নয়।`;
+      return;
+    }
+
+    if (custActionMode === 'send') {
+      const isAgentNumber = agentsStore.some(a => a.phone === targetPhone);
+      if (isAgentNumber) {
+        msgEl.className = 'err-text';
+        msgEl.innerText = 'এজেন্ট নম্বরে সেন্ড মানি হবে না! শুধু সাধারণ গ্রাহকের নম্বরে পাঠান বা এজেন্ট নম্বর থেকে উত্তোলন করুন।';
+        return;
+      }
+      openConfirmPinModal(
+        { kind: 'cust_send', targetPhone, sar },
+        `টাকা পাঠান • ${targetPhone} • ${sar.toFixed(2)} ${info.code}`
+      );
+    } else {
+      const targetAgent = agentsStore.find(a => a.phone === targetPhone);
+      if (!targetAgent) {
+        msgEl.className = 'err-text';
+        msgEl.innerText = 'টাকা উত্তোলন শুধুমাত্র বৈধ এজেন্ট নম্বর থেকেই করতে পারবেন।';
+        return;
+      }
+      openConfirmPinModal(
+        { kind: 'cust_withdraw', targetPhone, sar },
+        `এজেন্ট উত্তোলন • ${targetPhone} • ${sar.toFixed(2)} ${info.code}`
+      );
+    }
+  }
+
+  function prepareAgentTx() {
+    if (!currentSession || currentSession.role !== 'agent') return;
+    const ag = agentsStore.find(x => x.phone === currentSession.phone) || { phone: currentSession.phone, name: currentSession.name, limit: 0, pin: '1234' };
+    const targetPhone = document.getElementById('agentTargetPhone').value.trim();
+    const sar = parseFloat(document.getElementById('agentAmountSar').value);
+    const msgEl = document.getElementById('agentActionMsg');
+
+    if (!validateBdPhoneStrict(targetPhone)) {
+      msgEl.className = 'err-text';
+      msgEl.innerText = 'সঠিক নাম্বার দিন (সঠিক ১১ ডিজিটের বাংলাদেশি নম্বর দিন)।';
+      return;
+    }
+    if (isNaN(sar) || sar <= 0) {
+      msgEl.className = 'err-text';
+      msgEl.innerText = 'সঠিক পরিমাণ লিখুন।';
+      return;
+    }
+    if (ag.limit <= 0 || sar > ag.limit) {
+      msgEl.className = 'err-text';
+      msgEl.innerText = 'এজেন্ট ব্যালেন্স ০.০০ SAR বা পর্যাপ্ত নয়। প্রবাসী পে বি টু বি থেকে টাকা এলে তবেই পাবেন।';
+      return;
+    }
+
+    if (agentActionMode === 'b2b') {
+      const expectedB2B = ag.approvedB2BPhone || officialB2BPhone;
+      if (expectedB2B && targetPhone !== expectedB2B) {
+        msgEl.className = 'err-text';
+        msgEl.innerText = `প্রবাসী পে অফিসিয়ালি নির্ধারিত বি টু বি নম্বর (${expectedB2B}) ব্যবহার করুন।`;
+        return;
+      }
+    }
+
+    const label = agentActionMode === 'send'
+      ? `গ্রাহকে টাকা পাঠান • ${targetPhone} • ${sar.toFixed(2)} SAR`
+      : `বি টু বি (B2B) • ${targetPhone} • ${sar.toFixed(2)} SAR`;
+
+    openConfirmPinModal(
+      { kind: agentActionMode === 'send' ? 'agent_send' : 'agent_b2b', targetPhone, sar },
+      label
+    );
+  }
+
+  function stageAdminB2B(phone, sign) {
+    const inp = document.getElementById('adj_' + phone);
+    const amt = parseFloat(inp.value);
+    if (isNaN(amt) || amt <= 0) return;
+    const ag = agentsStore.find(a => a.phone === phone);
+    if (!ag) return;
+
+    const sarRate = typeof countryRates.SA === 'number' ? countryRates.SA : 32.00;
+    const stamp = getFormattedTimestamp();
+    const bdt = (amt * sarRate).toFixed(2);
+    const txId = makeTxId();
+
+    stagedSlipRecord = {
+      id: txId,
+      ts: Date.now(),
+      kind: 'admin_b2b',
+      b2bSign: sign,
+      rawSar: amt,
+      rawBonusBdt: 0,
+      rawCommSar: 0,
+      direction: sign === '+' ? 'IN' : 'OUT',
+      ownerRole: 'agent',
+      ownerPhone: ag.phone,
+      actorName: ag.name,
+      typeLabel: sign === '+' ? 'প্রবাসী পে বি টু বি (আসা)' : 'প্রবাসী পে বি টু বি (কর্তন)',
+      fromPhone: 'প্রবাসী পে বি টু বি',
+      toPhone: ag.phone,
+      rawTargetPhone: ag.phone,
+      curCode: 'SAR',
+      sar: amt.toFixed(2),
+      bonusBdt: '0.00',
+      feeBdt: '0.00',
+      commissionSar: '0.00',
+      rate: sarRate.toFixed(2),
+      bdt,
+      time: stamp
+    };
+    inp.value = '';
+    openSlipModal(stagedSlipRecord, false);
+  }
+
+  function stageSlipWithConfirm() {
+    if (!pendingTxPayload || !currentSession) return;
+    const enteredPin = document.getElementById('confirmUserPinInput').value.trim();
+    const errEl = document.getElementById('confirmPinErr');
+
+    const accObj = currentSession.role === 'customer'
+      ? customersStore.find(c => c.phone === currentSession.phone)
+      : agentsStore.find(a => a.phone === currentSession.phone);
+
+    const expectedPin = accObj && accObj.pin ? String(accObj.pin) : '1234';
+    if (enteredPin !== expectedPin) {
+      errEl.className = 'err-text';
+      errEl.innerText = '৪ সংখ্যার পিন সঠিক নয়।';
+      return;
+    }
+
+    const payload = pendingTxPayload;
+    closeConfirmPinModal();
+
+    const isCustomerTx = payload.kind === 'cust_send' || payload.kind === 'cust_withdraw';
+    const info = getActiveCountryInfo();
+    const rateUsed = isCustomerTx
+      ? (typeof countryRates[selectedCustCountry] === 'number' ? countryRates[selectedCustCountry] : info.defaultRate)
+      : (typeof countryRates.SA === 'number' ? countryRates.SA : 32.00);
+    const curCodeUsed = isCustomerTx ? info.code : 'SAR';
+
+    const sar = payload.sar;
+    const targetPhone = payload.targetPhone;
+    const bdtVal = sar * rateUsed;
+    const bdt = bdtVal.toFixed(2);
+    const stamp = getFormattedTimestamp();
+    const txId = makeTxId();
+
+    let bonusBdt = 0;
+    let commSar = 0;
+    let typeLabel = '';
+
+    if (payload.kind === 'cust_send') {
+      bonusBdt = 0;
+      typeLabel = `টাকা পাঠান (${info.nameBn})`;
+    } else if (payload.kind === 'cust_withdraw') {
+      bonusBdt = +((bdtVal / 1000) * customerBonusPerThousandBdt).toFixed(2);
+      typeLabel = `এজেন্ট উত্তোলন (${info.nameBn})`;
+    } else if (payload.kind === 'agent_send') {
+      commSar = +(sar * (agentCommissionPct / 100)).toFixed(4);
+      typeLabel = 'এজেন্ট টাকা পাঠান (যাওয়া)';
+    } else if (payload.kind === 'agent_b2b') {
+      commSar = +(sar * (agentCommissionPct / 100)).toFixed(4);
+      typeLabel = 'প্রবাসী পে বি টু বি (যাওয়া)';
+    }
+
+    stagedSlipRecord = {
+      id: txId,
+      ts: Date.now(),
+      kind: payload.kind,
+      rawSar: sar,
+      rawBonusBdt: bonusBdt,
+      rawCommSar: commSar,
+      rawRateUsed: rateUsed,
+      direction: 'OUT',
+      ownerRole: currentSession.role,
+      ownerPhone: currentSession.phone,
+      actorName: currentSession.name,
+      typeLabel,
+      fromPhone: currentSession.phone,
+      toPhone: payload.kind === 'cust_withdraw' ? `এজেন্ট ${targetPhone}` : targetPhone,
+      rawTargetPhone: targetPhone,
+      curCode: curCodeUsed,
+      sar: sar.toFixed(2),
+      bonusBdt: bonusBdt.toFixed(2),
+      feeBdt: '0.00',
+      commissionSar: commSar.toFixed(2),
+      rate: rateUsed.toFixed(2),
+      bdt,
+      time: stamp
+    };
+    openSlipModal(stagedSlipRecord, false);
+  }
+
+  function finalizeStagedTransaction() {
+    if (!stagedSlipRecord) return;
+    const rec = stagedSlipRecord;
+    const sar = rec.rawSar;
+    const targetPhone = rec.rawTargetPhone;
+    const bdt = rec.bdt;
+    const stamp = rec.time;
+    const txId = rec.id;
+    const curCode = rec.curCode || 'SAR';
+
+    if (rec.kind === 'admin_b2b') {
+      const ag = agentsStore.find(a => a.phone === rec.ownerPhone);
+      if (ag) {
+        ag.limit = rec.b2bSign === '+'
+          ? +(ag.limit + sar).toFixed(4)
+          : Math.max(0, +(ag.limit - sar).toFixed(4));
+        if (rec.b2bSign === '+') {
+          pushInboxMessage('agent', ag.phone, `প্রবাসী পে বি টু বি +${sar.toFixed(2)} SAR (${bdt}৳) এসেছে`, stamp);
+        }
+      }
+      txRecords.unshift(rec);
+      stagedSlipRecord = null;
+      saveData();
+      refreshScreen();
+      openSlipModal(rec, true);
+      return;
+    }
+
+    if (!currentSession) return;
+
+    if (rec.kind === 'cust_send') {
+      const cust = customersStore.find(x => x.phone === currentSession.phone);
+      cust.balance = +Math.max(0, cust.balance - sar).toFixed(4);
+
+      let recCust = customersStore.find(x => x.phone === targetPhone);
+      if (!recCust) {
+        recCust = { phone: targetPhone, name: 'গ্রাহক ' + targetPhone, region: selectedCustCountry === 'BD' ? 'bd' : 'sa', docId: 'যাচাইকৃত', pin: '1234', balance: 0, totalBonusBdt: 0, avatarDataUrl: '', createdAt: Date.now() };
+        customersStore.unshift(recCust);
+      }
+      recCust.balance = +(recCust.balance + sar).toFixed(4);
+
+      pushInboxMessage('customer', targetPhone, `+${sar.toFixed(2)} ${curCode} (${bdt}৳) এসেছে • ${cust.phone}`, stamp);
+
+      const inRec = {
+        id: txId,
+        ts: rec.ts,
+        direction: 'IN',
+        ownerRole: 'customer',
+        ownerPhone: targetPhone,
+        actorName: recCust.name,
+        typeLabel: 'টাকা এসেছে (আসা)',
+        fromPhone: cust.phone,
+        toPhone: targetPhone,
+        curCode,
+        sar: sar.toFixed(2),
+        bonusBdt: '0.00',
+        feeBdt: '0.00',
+        commissionSar: '0.00',
+        rate: rec.rate,
+        bdt,
+        time: stamp
+      };
+      txRecords.unshift(rec, inRec);
+      document.getElementById('custTargetPhone').value = '';
+      document.getElementById('custActionMsg').className = 'ok-text';
+      document.getElementById('custActionMsg').innerText = `নিশ্চিত হয়েছে! ${sar.toFixed(2)} ${curCode} (${bdt}৳) পাঠানো হয়েছে`;
+    } else if (rec.kind === 'cust_withdraw') {
+      const cust = customersStore.find(x => x.phone === currentSession.phone);
+      const targetAgent = agentsStore.find(a => a.phone === targetPhone);
+      const rUsed = rec.rawRateUsed || todayRate;
+      const bonusUnits = rUsed > 0 ? +(rec.rawBonusBdt / rUsed).toFixed(4) : 0;
+
+      cust.balance = +Math.max(0, cust.balance - sar + bonusUnits).toFixed(4);
+      cust.totalBonusBdt = +((cust.totalBonusBdt || 0) + rec.rawBonusBdt).toFixed(2);
+      targetAgent.limit = +(targetAgent.limit + sar).toFixed(4);
+
+      pushInboxMessage('agent', targetAgent.phone, `ক্যাশআউট এসেছে +${sar.toFixed(2)} ${curCode} • ${cust.phone}`, stamp);
+
+      const inRec = {
+        id: txId,
+        ts: rec.ts,
+        direction: 'IN',
+        ownerRole: 'agent',
+        ownerPhone: targetAgent.phone,
+        actorName: targetAgent.name,
+        typeLabel: 'গ্রাহক ক্যাশআউট (আসা)',
+        fromPhone: cust.phone,
+        toPhone: targetAgent.phone,
+        curCode,
+        sar: sar.toFixed(2),
+        bonusBdt: '0.00',
+        feeBdt: '0.00',
+        commissionSar: '0.00',
+        rate: rec.rate,
+        bdt,
+        time: stamp
+      };
+      txRecords.unshift(rec, inRec);
+      document.getElementById('custTargetPhone').value = '';
+      document.getElementById('custActionMsg').className = 'ok-text';
+      document.getElementById('custActionMsg').innerText = `নিশ্চিত হয়েছে! উত্তোলন সম্পন্ন • এই উত্তোলনে বোনাস +${rec.bonusBdt} ৳`;
+    } else if (rec.kind === 'agent_send') {
+      const ag = agentsStore.find(x => x.phone === currentSession.phone);
+      ag.limit = +(ag.limit - sar + rec.rawCommSar).toFixed(4);
+      ag.earnedCommission = +((ag.earnedCommission || 0) + rec.rawCommSar).toFixed(4);
+
+      let targetCust = customersStore.find(c => c.phone === targetPhone);
+      if (!targetCust) {
+        targetCust = { phone: targetPhone, name: 'গ্রাহক ' + targetPhone, region: 'bd', docId: 'যাচাইকৃত', pin: '1234', balance: 0, totalBonusBdt: 0, avatarDataUrl: '', createdAt: Date.now() };
+        customersStore.unshift(targetCust);
+      }
+      targetCust.balance = +(targetCust.balance + sar).toFixed(4);
+
+      pushInboxMessage('customer', targetPhone, `এজেন্ট থেকে +${sar.toFixed(2)} SAR (${bdt}৳) এসেছে`, stamp);
+
+      const inRec = {
+        id: txId,
+        ts: rec.ts,
+        direction: 'IN',
+        ownerRole: 'customer',
+        ownerPhone: targetPhone,
+        actorName: targetCust.name,
+        typeLabel: 'এজেন্ট থেকে টাকা এসেছে (আসা)',
+        fromPhone: ag.phone,
+        toPhone: targetPhone,
+        curCode: 'SAR',
+        sar: sar.toFixed(2),
+        bonusBdt: '0.00',
+        feeBdt: '0.00',
+        commissionSar: '0.00',
+        rate: rec.rate,
+        bdt,
+        time: stamp
+      };
+      txRecords.unshift(rec, inRec);
+      document.getElementById('agentTargetPhone').value = '';
+      document.getElementById('agentActionMsg').className = 'ok-text';
+      document.getElementById('agentActionMsg').innerText = `নিশ্চিত হয়েছে! ${sar.toFixed(2)} SAR পাঠানো হয়েছে • কমিশন +${rec.commissionSar} SAR`;
+    } else if (rec.kind === 'agent_b2b') {
+      const ag = agentsStore.find(x => x.phone === currentSession.phone);
+      ag.limit = +(ag.limit - sar + rec.rawCommSar).toFixed(4);
+      ag.earnedCommission = +((ag.earnedCommission || 0) + rec.rawCommSar).toFixed(4);
+
+      let partnerAgent = agentsStore.find(a => a.phone === targetPhone);
+      if (partnerAgent) {
+        partnerAgent.limit = +(partnerAgent.limit + sar).toFixed(4);
+        pushInboxMessage('agent', targetPhone, `প্রবাসী পে বি টু বি +${sar.toFixed(2)} SAR এসেছে • ${ag.phone}`, stamp);
+      }
+
+      agentAdminThreads.unshift({
+        id: 'CHAT-' + Math.floor(100000 + Math.random() * 900000),
+        agentPhone: ag.phone,
+        agentName: ag.name,
+        sender: 'agent',
+        kind: 'b2b_done',
+        text: `[বি টু বি সম্পন্ন] ${targetPhone} নম্বরে ${sar.toFixed(2)} SAR (${bdt}৳) বি টু বি করা হয়েছে (ID: ${txId})।`,
+        time: stamp
+      });
+
+      const inRec = {
+        id: txId,
+        ts: rec.ts,
+        direction: 'IN',
+        ownerRole: 'agent',
+        ownerPhone: targetPhone,
+        actorName: partnerAgent ? partnerAgent.name : 'প্রবাসী পে বি টু বি',
+        typeLabel: 'প্রবাসী পে বি টু বি (আসা)',
+        fromPhone: ag.phone,
+        toPhone: targetPhone,
+        curCode: 'SAR',
+        sar: sar.toFixed(2),
+        bonusBdt: '0.00',
+        feeBdt: '0.00',
+        commissionSar: '0.00',
+        rate: rec.rate,
+        bdt,
+        time: stamp
+      };
+      txRecords.unshift(rec, inRec);
+      document.getElementById('agentTargetPhone').value = '';
+      document.getElementById('agentActionMsg').className = 'ok-text';
+      document.getElementById('agentActionMsg').innerText = `নিশ্চিত হয়েছে! বি টু বি ${sar.toFixed(2)} SAR সম্পন্ন • কমিশন +${rec.commissionSar} SAR`;
+    }
+
+    stagedSlipRecord = null;
+    saveData();
+    refreshScreen();
+    openSlipModal(rec, true);
+  }
+
+  function openSlipById(id) {
+    const rec = txRecords.find(x => x.id === id);
+    if (rec) openSlipModal(rec, true);
+  }
+
+  function openSlipModal(rec, isConfirmed = true) {
+    const overlay = document.getElementById('slipOverlay');
+    const sheet = document.getElementById('slipSheetContent');
+    const statusBadge = isConfirmed
+      ? '<span style="color:#059669;font-size:11.5px;font-weight:800;">✓ নিশ্চিত হয়েছে</span>'
+      : '<span style="color:#d97706;font-size:11.5px;font-weight:800;">নিশ্চিত করার অপেক্ষায়</span>';
+
+    const actionFooterHtml = isConfirmed
+      ? `<button type="button" class="btn-pink" onclick="closeSlipModal()">বন্ধ করুন</button>`
+      : `
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn-gold" onclick="cancelStagedSlip()">বাতিল</button>
+          <button type="button" class="btn-pink" onclick="finalizeStagedTransaction()">নিশ্চিত করুন</button>
+        </div>
+      `;
+
+    sheet.innerHTML = `
+      <div class="slip-header">
+        <h3>প্রবাসী পে • রিসিট/স্লিপ</h3>
+        <div style="font-size:11.5px;color:var(--muted);margin-top:3px;">${rec.time} • ${statusBadge}</div>
+      </div>
+      <div class="slip-row"><span>রিসিট নম্বর</span><strong>${rec.id}</strong></div>
+      <div class="slip-row"><span>ধরন</span><strong>${rec.typeLabel}</strong></div>
+      <div class="slip-row"><span>হিসাব/নাম</span><strong>${rec.actorName}</strong></div>
+      <div class="slip-row"><span>প্রেরক/হিসাব</span><strong>${rec.fromPhone}</strong></div>
+      <div class="slip-row"><span>প্রাপক/নম্বর</span><strong>${rec.toPhone}</strong></div>
+      <div class="slip-row"><span>পরিমাণ (${rec.curCode || 'SAR'})</span><strong>${rec.sar} ${rec.curCode || 'SAR'}</strong></div>
+      <div class="slip-row"><span>খরচ (৬ মাস ফ্রি)</span><strong>${rec.feeBdt || '0.00'} ৳</strong></div>
+      <div class="slip-row"><span>গ্রাহক বোনাস</span><strong>+${rec.bonusBdt || '0.00'} ৳</strong></div>
+      <div class="slip-row"><span>এজেন্ট কমিশন</span><strong>+${rec.commissionSar || '0.00'} SAR</strong></div>
+      <div class="slip-row"><span>আজকের রেট</span><strong>${rec.rate} ৳</strong></div>
+      <div class="slip-total">
+        <span style="font-size:11.5px;color:var(--gold-dark);font-weight:700;">মোট সমমূল্য</span>
+        <strong>${rec.bdt} টাকা</strong>
+      </div>
+      ${actionFooterHtml}
+    `;
+    overlay.style.display = 'flex';
+  }
+
+  function cancelStagedSlip() {
+    stagedSlipRecord = null;
+    document.getElementById('slipOverlay').style.display = 'none';
+  }
+
+  function closeSlipModal() {
+    stagedSlipRecord = null;
+    document.getElementById('slipOverlay').style.display = 'none';
+  }
+
+  function openNewAccountFromQr() {
+    currentSession = null;
+    shutterOpen = { customer: false, agent: false };
+    saveData();
+    refreshScreen();
+    setAuthTab('signup');
+    const q = document.getElementById('qrSearchCode').value.trim();
+    if (/^01[3-9]\d{8}$/.test(q)) {
+      document.getElementById('inpBdPhone').value = q;
+    }
+    document.getElementById('authCard').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function filterQrSearch() {
+    const q = document.getElementById('qrSearchCode').value.trim();
+    const label = document.getElementById('qrCodeLabel');
+    if (q) {
+      label.innerText = `কোড: ${q.toUpperCase()}`;
+      buildQrMatrix(q.toUpperCase());
+      if (/^01[3-9]\d{8}$/.test(q)) {
+        document.getElementById('inpBdPhone').value = q;
+      }
+    } else {
+      label.innerText = 'কোড: PROBASHI-BD-NEW';
+      buildQrMatrix('PROBASHI-BD-NEW');
+    }
+  }
+
+  function openPinBox() {
+    document.getElementById('pinErr').innerText = '';
+    const inp = document.getElementById('pinEntry');
+    inp.type = 'password';
+    inp.value = '';
+    document.getElementById('pinOverlay').style.display = 'flex';
+  }
+
+  function closePinBox() {
+    resetAdminComboTaps();
+    document.getElementById('pinOverlay').style.display = 'none';
+  }
+
+  function checkPin() {
+    const val = document.getElementById('pinEntry').value.trim();
+    const errEl = document.getElementById('pinErr');
+    if (!isValidAdminPinFormat(val)) {
+      errEl.className = 'err-text';
+      errEl.innerText = 'পিন ৬ সংখ্যা + ১ বড় ও ১ ছোট ইংরেজি অক্ষর (মোট ৮ ক্যারেক্টার) হতে হবে।';
+      return;
+    }
+    if (val === adminCode) {
+      closePinBox();
+      document.getElementById('adminBoard').classList.remove('hidden');
+      syncCountryRateAdminUI();
+      renderAdminGeneratedRefCodes();
+      renderAdminDirectoryAndHistory();
+      renderAdminCancelLists();
+      populateAdminUserResetDropdown();
+      renderAdminForgotPinRequests();
+      renderAdminComplaints();
+      renderAdminAgentChats();
+      drawAdminAgents();
+      document.getElementById('adminBoard').scrollIntoView({ behavior: 'smooth' });
+    } else {
+      errEl.className = 'err-text';
+      errEl.innerText = 'পিন সঠিক নয়।';
+    }
+  }
+
+  function closeAdminBoard() {
+    document.getElementById('adminBoard').classList.add('hidden');
+  }
+
+  function changePinNow() {
+    const oldP = document.getElementById('oldPinVal').value.trim();
+    const newP = document.getElementById('newPinVal').value.trim();
+    const st = document.getElementById('pinUpdateStatus');
+    if (oldP !== adminCode) {
+      st.className = 'err-text';
+      st.innerText = 'বর্তমান পিন সঠিক নয়।';
+      return;
+    }
+    if (!isValidAdminPinFormat(newP)) {
+      st.className = 'err-text';
+      st.innerText = 'নতুন পিন ৬ সংখ্যা + ১ বড় ও ১ ছোট ইংরেজি অক্ষর (মোট ৮ ক্যারেক্টার) হতে হবে।';
+      return;
+    }
+    adminCode = newP;
+    saveData();
+    document.getElementById('oldPinVal').value = '';
+    document.getElementById('newPinVal').value = '';
+    st.className = 'ok-text';
+    st.innerText = 'নতুন ৮ ক্যারেক্টার পিন সেভ হয়েছে।';
+  }
+
+  function drawAdminAgents() {
+    const wrap = document.getElementById('adminAgentListBox');
+    if (!agentsStore.length) {
+      wrap.innerHTML = '<p style="font-size:12.5px;color:var(--muted);">কোনো এজেন্ট অ্যাকাউন্ট খোলা হয়নি।</p>';
+      return;
+    }
+    wrap.innerHTML = agentsStore.map(ag => {
+      const earned = typeof ag.earnedCommission === 'number' ? ag.earnedCommission : 0;
+      const regBadge = ag.region === 'sa' ? 'সৌদি' : 'বাংলাদেশ';
+      return `
+        <div class="agent-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <strong>${ag.name}</strong>
+              <div style="font-size:11.5px;color:var(--muted);">🇧🇩 ${ag.phone} • ${regBadge} • কোড: <strong>${ag.refCode || '-'}</strong></div>
+              <div style="font-size:11px;color:var(--muted);">কমিশন: ${earned.toFixed(2)} SAR</div>
+            </div>
+            <span class="gold-pill">${ag.limit.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} SAR</span>
+          </div>
+          <div class="adj-row">
+            <input type="number" id="adj_${ag.phone}" placeholder="SAR" min="1" />
+            <button type="button" class="btn-plus" onclick="stageAdminB2B('${ag.phone}', '+')">+ বি টু বি পাঠান</button>
+            <button type="button" class="btn-minus" onclick="stageAdminB2B('${ag.phone}', '-')">- কমান</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function refreshScreen() {
+    const authCard = document.getElementById('authCard');
+    const uDash = document.getElementById('userDashboard');
+    const vCust = document.getElementById('viewCustomer');
+    const vAgent = document.getElementById('viewAgent');
+
+    if (!currentSession) {
+      authCard.classList.remove('hidden');
+      uDash.classList.add('hidden');
+      syncSavedLoginPhone();
+    } else {
+      authCard.classList.add('hidden');
+      uDash.classList.remove('hidden');
+
+      const regLabel = currentSession.region === 'sa' ? 'সৌদি আরব' : 'বাংলাদেশ';
+
+      if (currentSession.role === 'customer') {
+        vCust.classList.remove('hidden');
+        vAgent.classList.add('hidden');
+        document.getElementById('custTitleName').innerText = currentSession.name;
+        document.getElementById('custPhoneText').innerText = `🇧🇩 ${currentSession.phone}`;
+        document.getElementById('custRegionText').innerText = `অঞ্চল: ${regLabel}`;
+        document.getElementById('custCountrySelect').value = selectedCustCountry;
+        setCustActionMode('send');
+        updateCustomerPromoDisplay();
+        renderDailyTransactions('customer');
+      } else {
+        vAgent.classList.remove('hidden');
+        vCust.classList.add('hidden');
+        document.getElementById('agentTitleName').innerText = currentSession.name;
+        document.getElementById('agentPhoneText').innerText = `🇧🇩 ${currentSession.phone}`;
+        document.getElementById('agentRegionText').innerText = `অঞ্চল: ${regLabel}`;
+        refreshAgentRefStatusUI();
+        setAgentActionMode('send');
+        updateAgentCommissionDisplay();
+        renderDailyTransactions('agent');
+      }
+      renderProfileAvatars();
+    }
+
+    syncCountryRateAdminUI();
+    updateLiveClocks();
+    updateShutterLabels();
+    updateMessageBadges();
+    drawAdminAgents();
+    renderAdminGeneratedRefCodes();
+    renderAdminDirectoryAndHistory();
+    renderAdminCancelLists();
+    populateAdminUserResetDropdown();
+    renderAdminForgotPinRequests();
+    renderAdminComplaints();
+    renderAdminAgentChats();
+    drawSeparateHistories();
+    recalcAll();
+  }
+
+  setInterval(updateLiveClocks, 1000);
+  if (savedLoginPhones.lastRole) {
+    document.getElementById('loginRole').value = savedLoginPhones.lastRole;
+  }
+  setAuthTab('login');
+  syncNewAgentDocLabel();
+  syncDocPlaceholder();
+  buildQrMatrix('PROBASHI-BD-NEW');
+  refreshScreen();
+  attachCloudListener();
+</script>
+</body>
+</html>
