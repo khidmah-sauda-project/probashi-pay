@@ -1749,13 +1749,14 @@
 
 <script>
   const firebaseConfig = {
-    apiKey: "YOUR_API_KEY",
-    authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-    databaseURL: "https://YOUR_PROJECT_ID-default-rtdb.firebaseio.com",
-    projectId: "YOUR_PROJECT_ID",
-    storageBucket: "YOUR_PROJECT_ID.appspot.com",
-    messagingSenderId: "YOUR_SENDER_ID",
-    appId: "YOUR_APP_ID"
+    apiKey: "AIzaSyCd5PNonheQDSFfm6Z4SJOV8QYpcSy87eE",
+    authDomain: "probashi-pay-906e0.firebaseapp.com",
+    databaseURL: "https://probashi-pay-906e0-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "probashi-pay-906e0",
+    storageBucket: "probashi-pay-906e0.firebasestorage.app",
+    messagingSenderId: "1016818430824",
+    appId: "1:1016818430824:web:74956a86368ee44088dcdd",
+    measurementId: "G-WGSZ8CEKJX"
   };
 
   let dbRef = null;
@@ -1773,6 +1774,46 @@
     } catch (e) {
       console.warn('Firebase init fallback:', e);
     }
+  }
+
+  function normalizePhoneKey(phone) {
+    return String(phone || '').replace(/\D/g, '');
+  }
+
+  function syncCustomerToCloud(custObj) {
+    if (!dbRef || !custObj) return;
+    const key = normalizePhoneKey(custObj.phone);
+    if (!key) return;
+    dbRef.child('customers/' + key).set({
+      ...custObj,
+      phone: key,
+      balance: Number(custObj.balance) || 0,
+      totalBonusBdt: Number(custObj.totalBonusBdt) || 0
+    }).catch(() => {});
+  }
+
+  function syncAgentToCloud(agentObj) {
+    if (!dbRef || !agentObj) return;
+    const key = normalizePhoneKey(agentObj.phone);
+    if (!key) return;
+    dbRef.child('agents/' + key).set({
+      ...agentObj,
+      phone: key,
+      limit: Number(agentObj.limit) || 0,
+      earnedCommission: Number(agentObj.earnedCommission) || 0
+    }).catch(() => {});
+  }
+
+  function saveTxItemToCloud(txItem) {
+    if (!dbRef || !txItem || !txItem.id) return;
+    const uniqueKey = `${txItem.id}_${txItem.ownerRole || 'user'}_${normalizePhoneKey(txItem.ownerPhone)}`;
+    dbRef.child('txRecords/' + uniqueKey).set(txItem).catch(() => {});
+  }
+
+  function removeTxItemFromCloud(txItem) {
+    if (!dbRef || !txItem || !txItem.id) return;
+    const uniqueKey = `${txItem.id}_${txItem.ownerRole || 'user'}_${normalizePhoneKey(txItem.ownerPhone)}`;
+    dbRef.child('txRecords/' + uniqueKey).remove().catch(() => {});
   }
 
   const COUNTRY_CONFIG = {
@@ -2002,6 +2043,66 @@
     `;
   }
 
+  function applyCloudSnapshotData(d) {
+    if (!d) return;
+    if (d.adminCode && isValidAdminPinFormat(String(d.adminCode))) {
+      adminCode = String(d.adminCode);
+    }
+    if (d.countryRates && typeof d.countryRates === 'object') {
+      countryRates = { ...countryRates, ...d.countryRates };
+    }
+    if (d.selectedCustCountry && COUNTRY_CONFIG[d.selectedCustCountry]) {
+      selectedCustCountry = d.selectedCustCountry;
+      const sel = document.getElementById('custCountrySelect');
+      if (sel) sel.value = selectedCustCountry;
+    }
+    if (typeof d.todayRate === 'number' && d.todayRate > 0) {
+      todayRate = d.todayRate;
+      countryRates[selectedCustCountry] = todayRate;
+    } else {
+      todayRate = countryRates[selectedCustCountry] || getActiveCountryInfo().defaultRate;
+    }
+    syncCountryRateAdminUI();
+
+    if (typeof d.customerBonusPerThousandBdt === 'number' && d.customerBonusPerThousandBdt >= 0) {
+      customerBonusPerThousandBdt = d.customerBonusPerThousandBdt;
+      document.getElementById('adminPerThousandBonus').value = customerBonusPerThousandBdt.toFixed(1);
+    }
+    if (typeof d.agentCommissionPct === 'number' && d.agentCommissionPct >= 0) {
+      agentCommissionPct = d.agentCommissionPct;
+      document.getElementById('adminCommissionInput').value = agentCommissionPct.toFixed(1);
+    }
+    if (typeof d.officialB2BPhone === 'string') {
+      officialB2BPhone = d.officialB2BPhone;
+      document.getElementById('adminOfficialB2BPhone').value = officialB2BPhone;
+    }
+    if (d.noticeText) {
+      noticeText = d.noticeText;
+      document.getElementById('adminNoticeInput').value = noticeText;
+      document.getElementById('liveNoticeText').innerText = noticeText;
+    }
+    if (d.customers && typeof d.customers === 'object') {
+      customersStore = Array.isArray(d.customers)
+        ? d.customers.filter(Boolean)
+        : Object.values(d.customers).filter(Boolean);
+    }
+    if (d.agents && typeof d.agents === 'object') {
+      agentsStore = Array.isArray(d.agents)
+        ? d.agents.filter(Boolean)
+        : Object.values(d.agents).filter(Boolean);
+    }
+    if (d.txRecords && typeof d.txRecords === 'object') {
+      const rawTx = Array.isArray(d.txRecords)
+        ? d.txRecords.filter(Boolean)
+        : Object.values(d.txRecords).filter(Boolean);
+      txRecords = rawTx.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+    }
+    if (Array.isArray(d.inboxMessages)) inboxMessages = d.inboxMessages;
+    if (Array.isArray(d.agentAdminThreads)) agentAdminThreads = d.agentAdminThreads;
+    if (Array.isArray(d.customerComplaints)) customerComplaints = d.customerComplaints;
+    if (Array.isArray(d.forgotPinRequests)) forgotPinRequests = d.forgotPinRequests;
+  }
+
   function triggerAdminSyncUpdate() {
     const st = document.getElementById('menuSyncStatusMsg');
     if (st) {
@@ -2012,26 +2113,7 @@
       dbRef.once('value').then((snap) => {
         const d = snap.val();
         if (d) {
-          if (Array.isArray(d.customers)) customersStore = d.customers;
-          if (Array.isArray(d.agents)) agentsStore = d.agents;
-          if (Array.isArray(d.txRecords)) txRecords = d.txRecords;
-          if (Array.isArray(d.inboxMessages)) inboxMessages = d.inboxMessages;
-          if (Array.isArray(d.agentAdminThreads)) agentAdminThreads = d.agentAdminThreads;
-          if (Array.isArray(d.customerComplaints)) customerComplaints = d.customerComplaints;
-          if (Array.isArray(d.forgotPinRequests)) forgotPinRequests = d.forgotPinRequests;
-          if (typeof d.customerBonusPerThousandBdt === 'number') customerBonusPerThousandBdt = d.customerBonusPerThousandBdt;
-          if (typeof d.agentCommissionPct === 'number') agentCommissionPct = d.agentCommissionPct;
-          if (typeof d.officialB2BPhone === 'string') officialB2BPhone = d.officialB2BPhone;
-          if (d.noticeText) noticeText = d.noticeText;
-          if (d.countryRates && typeof d.countryRates === 'object') {
-            countryRates = { ...countryRates, ...d.countryRates };
-          }
-          if (d.selectedCustCountry && COUNTRY_CONFIG[d.selectedCustCountry]) {
-            selectedCustCountry = d.selectedCustCountry;
-          }
-          todayRate = typeof countryRates[selectedCustCountry] === 'number'
-            ? countryRates[selectedCustCountry]
-            : getActiveCountryInfo().defaultRate;
+          applyCloudSnapshotData(d);
           saveLocalOnly();
         }
         refreshScreen();
@@ -2124,7 +2206,7 @@
 
   function pushCloudState() {
     if (!dbRef) return;
-    dbRef.set({
+    dbRef.update({
       adminCode,
       todayRate,
       countryRates,
@@ -2133,14 +2215,15 @@
       agentCommissionPct,
       officialB2BPhone,
       noticeText,
-      customers: customersStore,
-      agents: agentsStore,
-      txRecords,
       inboxMessages,
       agentAdminThreads,
       customerComplaints,
       forgotPinRequests
     }).catch(() => {});
+
+    customersStore.forEach(c => syncCustomerToCloud(c));
+    agentsStore.forEach(a => syncAgentToCloud(a));
+    txRecords.slice(0, 200).forEach(r => saveTxItemToCloud(r));
   }
 
   function attachCloudListener() {
@@ -2148,49 +2231,7 @@
     dbRef.on('value', (snap) => {
       const d = snap.val();
       if (!d) return;
-      if (d.adminCode && isValidAdminPinFormat(String(d.adminCode))) {
-        adminCode = String(d.adminCode);
-      }
-      if (d.countryRates && typeof d.countryRates === 'object') {
-        countryRates = { ...countryRates, ...d.countryRates };
-      }
-      if (d.selectedCustCountry && COUNTRY_CONFIG[d.selectedCustCountry]) {
-        selectedCustCountry = d.selectedCustCountry;
-        document.getElementById('custCountrySelect').value = selectedCustCountry;
-      }
-      if (typeof d.todayRate === 'number' && d.todayRate > 0) {
-        todayRate = d.todayRate;
-        countryRates[selectedCustCountry] = todayRate;
-      } else {
-        todayRate = countryRates[selectedCustCountry] || getActiveCountryInfo().defaultRate;
-      }
-      syncCountryRateAdminUI();
-
-      if (typeof d.customerBonusPerThousandBdt === 'number' && d.customerBonusPerThousandBdt >= 0) {
-        customerBonusPerThousandBdt = d.customerBonusPerThousandBdt;
-        document.getElementById('adminPerThousandBonus').value = customerBonusPerThousandBdt.toFixed(1);
-      }
-      if (typeof d.agentCommissionPct === 'number' && d.agentCommissionPct >= 0) {
-        agentCommissionPct = d.agentCommissionPct;
-        document.getElementById('adminCommissionInput').value = agentCommissionPct.toFixed(1);
-      }
-      if (typeof d.officialB2BPhone === 'string') {
-        officialB2BPhone = d.officialB2BPhone;
-        document.getElementById('adminOfficialB2BPhone').value = officialB2BPhone;
-      }
-      if (d.noticeText) {
-        noticeText = d.noticeText;
-        document.getElementById('adminNoticeInput').value = noticeText;
-        document.getElementById('liveNoticeText').innerText = noticeText;
-      }
-      if (Array.isArray(d.customers)) customersStore = d.customers;
-      if (Array.isArray(d.agents)) agentsStore = d.agents;
-      if (Array.isArray(d.txRecords)) txRecords = d.txRecords;
-      if (Array.isArray(d.inboxMessages)) inboxMessages = d.inboxMessages;
-      if (Array.isArray(d.agentAdminThreads)) agentAdminThreads = d.agentAdminThreads;
-      if (Array.isArray(d.customerComplaints)) customerComplaints = d.customerComplaints;
-      if (Array.isArray(d.forgotPinRequests)) forgotPinRequests = d.forgotPinRequests;
-
+      applyCloudSnapshotData(d);
       saveLocalOnly();
       refreshScreen();
     });
@@ -2409,7 +2450,7 @@
     }
 
     const refCode = generateAgentRefCode();
-    agentsStore.unshift({
+    const newAgObj = {
       phone,
       name,
       address,
@@ -2422,7 +2463,9 @@
       earnedCommission: 0,
       avatarDataUrl: '',
       createdAt: Date.now()
-    });
+    };
+    agentsStore.unshift(newAgObj);
+    syncAgentToCloud(newAgObj);
 
     savedLoginPhones.agent = phone;
 
@@ -2481,6 +2524,7 @@
 
     ag.refCode = expectedRef;
     ag.refVerified = true;
+    syncAgentToCloud(ag);
     msgEl.className = 'ok-text';
     msgEl.innerText = 'রেফারেন্স কোড সঠিক! আপনার এজেন্ট অ্যাকাউন্ট সক্রিয় হয়েছে।';
     saveData();
@@ -2597,9 +2641,11 @@
 
   function confirmCancelAccount(role, phone) {
     const msgEl = document.getElementById('adminCancelAccountMsg');
+    const cleanKey = normalizePhoneKey(phone);
     if (role === 'agent') {
       const target = agentsStore.find(a => a.phone === phone);
       agentsStore = agentsStore.filter(a => a.phone !== phone);
+      if (dbRef && cleanKey) dbRef.child('agents/' + cleanKey).remove().catch(() => {});
       if (msgEl && target) {
         msgEl.className = 'ok-text';
         msgEl.innerText = `এজেন্ট ${target.name} (${phone}) বাতিল করা হয়েছে।`;
@@ -2607,6 +2653,7 @@
     } else {
       const target = customersStore.find(c => c.phone === phone);
       customersStore = customersStore.filter(c => c.phone !== phone);
+      if (dbRef && cleanKey) dbRef.child('customers/' + cleanKey).remove().catch(() => {});
       if (msgEl && target) {
         msgEl.className = 'ok-text';
         msgEl.innerText = `সাধারণ গ্রাহক ${target.name} (${phone}) বাতিল করা হয়েছে।`;
@@ -2688,7 +2735,9 @@
     const idx = txRecords.findIndex(r => r.id === recId && (!currentSession || r.ownerPhone === currentSession.phone));
     if (idx === -1) return;
 
+    const removedItem = txRecords[idx];
     txRecords.splice(idx, 1);
+    removeTxItemFromCloud(removedItem);
     armedDeleteTxId = null;
     const msgEl = document.getElementById(role === 'customer' ? 'custHistoryMsg' : 'agentHistoryMsg');
     if (msgEl) {
@@ -2873,10 +2922,16 @@
 
         if (currentSession.role === 'customer') {
           const c = customersStore.find(x => x.phone === currentSession.phone);
-          if (c) c.avatarDataUrl = dataUrl;
+          if (c) {
+            c.avatarDataUrl = dataUrl;
+            syncCustomerToCloud(c);
+          }
         } else {
           const a = agentsStore.find(x => x.phone === currentSession.phone);
-          if (a) a.avatarDataUrl = dataUrl;
+          if (a) {
+            a.avatarDataUrl = dataUrl;
+            syncAgentToCloud(a);
+          }
         }
         currentSession.avatarDataUrl = dataUrl;
         saveData();
@@ -3139,6 +3194,9 @@
     }
 
     acc.pin = newPin;
+    if (role === 'customer') syncCustomerToCloud(acc);
+    else syncAgentToCloud(acc);
+
     const stamp = getFormattedTimestamp();
     pushInboxMessage(role, phone, `প্রবাসী পে অফিসিয়ালি থেকে আপনার নতুন ৪-ডিজিট পিন (${newPin}) সেট করা হয়েছে।`, stamp);
 
@@ -3338,6 +3396,7 @@
     const ag = agentsStore.find(a => a.phone === targetAgPhone);
     if (ag) {
       ag.approvedB2BPhone = officialB2BPhone;
+      syncAgentToCloud(ag);
     }
     const stamp = getFormattedTimestamp();
     const noticeMsg = `আপনার বি টু বি অনুমোদিত হয়েছে। প্রবাসী পে বি টু বি নম্বর: ${officialB2BPhone}`;
@@ -3486,6 +3545,10 @@
         c.name = newName;
         c.phone = newPhone;
         if (newPin) c.pin = newPin;
+        if (newPhone !== oldPhone && dbRef) {
+          dbRef.child('customers/' + normalizePhoneKey(oldPhone)).remove().catch(() => {});
+        }
+        syncCustomerToCloud(c);
       }
     } else {
       const a = agentsStore.find(x => x.phone === oldPhone);
@@ -3493,13 +3556,19 @@
         a.name = newName;
         a.phone = newPhone;
         if (newPin) a.pin = newPin;
+        if (newPhone !== oldPhone && dbRef) {
+          dbRef.child('agents/' + normalizePhoneKey(oldPhone)).remove().catch(() => {});
+        }
+        syncAgentToCloud(a);
       }
     }
 
     if (newPhone !== oldPhone) {
       txRecords.forEach(r => {
         if (r.ownerRole === currentSession.role && r.ownerPhone === oldPhone) {
+          removeTxItemFromCloud(r);
           r.ownerPhone = newPhone;
+          saveTxItemToCloud(r);
         }
       });
       inboxMessages.forEach(m => {
@@ -3653,6 +3722,7 @@
     }
 
     txRecords.splice(idx, 1);
+    removeTxItemFromCloud(item);
     if (msgEl) {
       msgEl.className = 'ok-text';
       msgEl.innerText = `স্টেটমেন্ট আইডি ${recId} ডিলিট করা হয়েছে।`;
@@ -3758,7 +3828,7 @@
       return;
     }
 
-    const existingCust = customersStore.find(c => c.phone === phone);
+    let existingCust = customersStore.find(c => c.phone === phone);
 
     if (existingCust) {
       existingCust.name = name;
@@ -3766,13 +3836,16 @@
       existingCust.docId = docId;
       existingCust.pin = pin;
       if (typeof existingCust.totalBonusBdt !== 'number') existingCust.totalBonusBdt = 0;
+      syncCustomerToCloud(existingCust);
     } else {
       if (countAccountsForPhone(phone) >= 2) {
         errEl.className = 'err-text';
         errEl.innerText = 'এই নম্বর দিয়ে সর্বোচ্চ ২টি অ্যাকাউন্ট খোলা যাবে।';
         return;
       }
-      customersStore.unshift({ phone, name, region, docId, pin, balance: 0, totalBonusBdt: 0, avatarDataUrl: '', createdAt: Date.now() });
+      const newCustObj = { phone, name, region, docId, pin, balance: 0, totalBonusBdt: 0, avatarDataUrl: '', createdAt: Date.now() };
+      customersStore.unshift(newCustObj);
+      syncCustomerToCloud(newCustObj);
     }
 
     savedLoginPhones.customer = phone;
@@ -4280,11 +4353,13 @@
         ag.limit = rec.b2bSign === '+'
           ? +(ag.limit + sar).toFixed(4)
           : Math.max(0, +(ag.limit - sar).toFixed(4));
+        syncAgentToCloud(ag);
         if (rec.b2bSign === '+') {
           pushInboxMessage('agent', ag.phone, `প্রবাসী পে বি টু বি +${sar.toFixed(2)} SAR (${bdt}৳) এসেছে`, stamp);
         }
       }
       txRecords.unshift(rec);
+      saveTxItemToCloud(rec);
       stagedSlipRecord = null;
       saveData();
       refreshScreen();
@@ -4297,6 +4372,7 @@
     if (rec.kind === 'cust_send') {
       const cust = customersStore.find(x => x.phone === currentSession.phone);
       cust.balance = +Math.max(0, cust.balance - sar).toFixed(4);
+      syncCustomerToCloud(cust);
 
       let recCust = customersStore.find(x => x.phone === targetPhone);
       if (!recCust) {
@@ -4304,6 +4380,7 @@
         customersStore.unshift(recCust);
       }
       recCust.balance = +(recCust.balance + sar).toFixed(4);
+      syncCustomerToCloud(recCust);
 
       pushInboxMessage('customer', targetPhone, `+${sar.toFixed(2)} ${curCode} (${bdt}৳) এসেছে • ${cust.phone}`, stamp);
 
@@ -4327,6 +4404,8 @@
         time: stamp
       };
       txRecords.unshift(rec, inRec);
+      saveTxItemToCloud(rec);
+      saveTxItemToCloud(inRec);
       document.getElementById('custTargetPhone').value = '';
       document.getElementById('custActionMsg').className = 'ok-text';
       document.getElementById('custActionMsg').innerText = `নিশ্চিত হয়েছে! ${sar.toFixed(2)} ${curCode} (${bdt}৳) পাঠানো হয়েছে`;
@@ -4339,6 +4418,8 @@
       cust.balance = +Math.max(0, cust.balance - sar + bonusUnits).toFixed(4);
       cust.totalBonusBdt = +((cust.totalBonusBdt || 0) + rec.rawBonusBdt).toFixed(2);
       targetAgent.limit = +(targetAgent.limit + sar).toFixed(4);
+      syncCustomerToCloud(cust);
+      syncAgentToCloud(targetAgent);
 
       pushInboxMessage('agent', targetAgent.phone, `ক্যাশআউট এসেছে +${sar.toFixed(2)} ${curCode} • ${cust.phone}`, stamp);
 
@@ -4362,6 +4443,8 @@
         time: stamp
       };
       txRecords.unshift(rec, inRec);
+      saveTxItemToCloud(rec);
+      saveTxItemToCloud(inRec);
       document.getElementById('custTargetPhone').value = '';
       document.getElementById('custActionMsg').className = 'ok-text';
       document.getElementById('custActionMsg').innerText = `নিশ্চিত হয়েছে! উত্তোলন সম্পন্ন • এই উত্তোলনে বোনাস +${rec.bonusBdt} ৳`;
@@ -4369,6 +4452,7 @@
       const ag = agentsStore.find(x => x.phone === currentSession.phone);
       ag.limit = +(ag.limit - sar + rec.rawCommSar).toFixed(4);
       ag.earnedCommission = +((ag.earnedCommission || 0) + rec.rawCommSar).toFixed(4);
+      syncAgentToCloud(ag);
 
       let targetCust = customersStore.find(c => c.phone === targetPhone);
       if (!targetCust) {
@@ -4376,6 +4460,7 @@
         customersStore.unshift(targetCust);
       }
       targetCust.balance = +(targetCust.balance + sar).toFixed(4);
+      syncCustomerToCloud(targetCust);
 
       pushInboxMessage('customer', targetPhone, `এজেন্ট থেকে +${sar.toFixed(2)} SAR (${bdt}৳) এসেছে`, stamp);
 
@@ -4399,6 +4484,8 @@
         time: stamp
       };
       txRecords.unshift(rec, inRec);
+      saveTxItemToCloud(rec);
+      saveTxItemToCloud(inRec);
       document.getElementById('agentTargetPhone').value = '';
       document.getElementById('agentActionMsg').className = 'ok-text';
       document.getElementById('agentActionMsg').innerText = `নিশ্চিত হয়েছে! ${sar.toFixed(2)} SAR পাঠানো হয়েছে • কমিশন +${rec.commissionSar} SAR`;
@@ -4406,10 +4493,12 @@
       const ag = agentsStore.find(x => x.phone === currentSession.phone);
       ag.limit = +(ag.limit - sar + rec.rawCommSar).toFixed(4);
       ag.earnedCommission = +((ag.earnedCommission || 0) + rec.rawCommSar).toFixed(4);
+      syncAgentToCloud(ag);
 
       let partnerAgent = agentsStore.find(a => a.phone === targetPhone);
       if (partnerAgent) {
         partnerAgent.limit = +(partnerAgent.limit + sar).toFixed(4);
+        syncAgentToCloud(partnerAgent);
         pushInboxMessage('agent', targetPhone, `প্রবাসী পে বি টু বি +${sar.toFixed(2)} SAR এসেছে • ${ag.phone}`, stamp);
       }
 
@@ -4443,6 +4532,8 @@
         time: stamp
       };
       txRecords.unshift(rec, inRec);
+      saveTxItemToCloud(rec);
+      saveTxItemToCloud(inRec);
       document.getElementById('agentTargetPhone').value = '';
       document.getElementById('agentActionMsg').className = 'ok-text';
       document.getElementById('agentActionMsg').innerText = `নিশ্চিত হয়েছে! বি টু বি ${sar.toFixed(2)} SAR সম্পন্ন • কমিশন +${rec.commissionSar} SAR`;
